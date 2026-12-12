@@ -99,6 +99,9 @@ const WEIGHTS: Record<SignalId, number> = {
 
 export const VERDICT_THRESHOLDS = { real: 65, suspicious: 40 } as const
 
+/** The share-card headline: "this pool is N% wash" is the complement of the Reality Score. */
+export const washIndex = (score: number) => 100 - score
+
 export function verdictFor(score: number): Exclude<Verdict, "insufficient"> {
   if (score >= VERDICT_THRESHOLDS.real) return "real"
   if (score >= VERDICT_THRESHOLDS.suspicious) return "suspicious"

@@ -1,6 +1,7 @@
 import "server-only"
 
 import { cacheLife, cacheTag } from "next/cache"
+import { connection } from "next/server"
 
 import { apiSource } from "@/lib/gecko"
 import { getHolders, getPool, getTrades, listPools, type Pool } from "@/lib/onchain"
@@ -63,8 +64,13 @@ export async function getBrief(): Promise<Brief> {
   const shortlist = [...pool].sort((a, b) => quickScore(a) - quickScore(b)).slice(0, deep)
 
   const settled = await Promise.allSettled(shortlist.map((p) => analyzePool(p.address)))
-  const reports = settled
-    .flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []))
+  const fulfilled = settled.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []))
+  // Every check failed (usually a rate limit): throw so an empty brief is never cached.
+  if (shortlist.length > 0 && fulfilled.length === 0) {
+    const reason = settled.find((r) => r.status === "rejected")
+    throw reason?.status === "rejected" ? reason.reason : new Error("No pools could be analysed")
+  }
+  const reports = fulfilled
     .filter((r) => r.verdict !== "insufficient")
     .sort((a, b) => a.score - b.score || b.washShare - a.washShare)
 
@@ -85,11 +91,26 @@ export async function getBrief(): Promise<Brief> {
   }
 }
 
+/**
+ * Request-time reads of the cached brief and samples. Rendering waits for a
+ * request, so a rate-limited build can never freeze an empty brief into a
+ * static page; the data itself still comes from the cache.
+ */
+export async function readBrief(): Promise<Brief | null> {
+  await connection()
+  return getBrief().catch(() => null)
+}
+
+export async function readSamplePools(): Promise<Pool[]> {
+  await connection()
+  return getSamplePools().catch(() => [])
+}
+
 /** A few live pools for the "try one" chips on the home page. */
 export async function getSamplePools(): Promise<Pool[]> {
   "use cache"
   cacheLife("minutes")
 
-  const pools = await listPools("trending-1h").catch(() => [] as Pool[])
+  const pools = await listPools("trending-1h")
   return pools.filter((p) => p.volume24h >= 20_000).slice(0, 4)
 }

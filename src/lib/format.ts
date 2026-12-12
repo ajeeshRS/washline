@@ -16,6 +16,12 @@ export function count(n: number | null | undefined): string {
   return new Intl.NumberFormat("en-US", { notation: n >= 100_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n)
 }
 
+/** 91,553 -> "91.6K"; small numbers stay exact. */
+export function compact(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return "—"
+  return new Intl.NumberFormat("en-US", { notation: n >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }).format(n)
+}
+
 export function percent(x: number, digits = 0): string {
   return `${(x * 100).toFixed(digits)}%`
 }
@@ -24,7 +30,9 @@ export function shortAddress(address: string, head = 4, tail = 4): string {
   return address.length <= head + tail + 1 ? address : `${address.slice(0, head)}…${address.slice(-tail)}`
 }
 
-export function age(iso: string | null, now = Date.now()): string {
+/** Age of `iso` relative to `nowIso` (pass the data's own timestamp so renders stay deterministic). */
+export function age(iso: string | null, nowIso: string): string {
+  const now = Date.parse(nowIso)
   if (!iso) return "—"
   const mins = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000))
   if (mins < 60) return `${mins}m`
