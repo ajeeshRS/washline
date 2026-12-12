@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wash or Real?
 
-## Getting Started
+Instant detector for whether a Solana pool's volume is real or mostly wash-traded, powered by CoinGecko on-chain data.
 
-First, run the development server:
+Paste a pool address, a token mint or a GeckoTerminal / DexScreener link and get:
+
+- **Reality Score (0–100)** with a verdict: **Real** (65+), **Suspicious** (40–64) or **Likely Wash** (under 40)
+- **Six signals** with the evidence behind each one
+- **Trade tape**: the last 300 trades by time and size, with flagged wallets highlighted (fixed-size bots show up as flat bands)
+- **Wallet ledger**: who produced the volume, and which wallets round-trip or repeat fixed sizes
+- **Share card**: a 1200×630 PNG ("BEAT / SOL is 77% wash") for X, Telegram and Discord unfurls
+- **Daily brief**: Solana's most washed trending and new pools, refreshed hourly
+
+## How the score works
+
+Each check reads the pool's 24h stats, its last 300 trades and the token's holders. Each signal scores 0–100 (higher means more organic):
+
+| Signal | Measures | Real | Wash |
+| --- | --- | --- | --- |
+| Unique buyers vs sellers | 24h trades per unique wallet | 2–3 | 25+ |
+| Round-trip wallets | Share of sampled volume from wallets that buy and sell back a near-equal amount | under 10% | over 60% |
+| Volume concentration | Top 5 wallets' share of sampled volume, plus top-10 holder supply | under 25% | over 80% |
+| Holder growth vs volume | New holders per $10k traded (launches ≤ 3 days); volume per holder (older tokens) | 3+ per $10k | flat or falling |
+| Average trade size | Repeated identical ticket sizes and sub-$2 dust trades | varied | same size, over and over |
+| Liquidity turnover | 24h volume ÷ liquidity | under 3× | over 50× |
+
+The Reality Score is 65% the weighted mean of the available signals and 35% the mean of the two weakest, because wash trading only needs one decisive tell. The headline "N% wash" is `100 − Reality Score`. Pools with fewer than 25 trades or under $1k of volume get "Too early to call". The logic is pure and unit-tested in [`src/lib/score.ts`](src/lib/score.ts).
+
+Data comes from these CoinGecko on-chain endpoints: `pools/{address}`, `pools/{address}/trades`, `tokens/{address}/info`, `tokens/{address}/holders_chart` (Pro only), `tokens/{address}/pools`, `trending_pools` and `new_pools`.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # optional: add a COINGECKO_API_KEY
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without a key the app falls back to the public GeckoTerminal API (same data, about 30 requests a minute). A Demo key raises the limit. A Pro key also adds 24h holder growth and a deeper daily brief (14 pools instead of 6).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm test    # scoring unit tests (vitest)
+pnpm lint
+pnpm build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+| Route | What |
+| --- | --- |
+| `/` | Check form, live sample pools, brief preview, method |
+| `/pool/[address]` | Full report. Token mints redirect to their deepest pool. |
+| `/pool/[address]/opengraph-image` | Share card PNG |
+| `/brief` | Daily "Most Washed Pools" brief |
+| `/api/score/[address]` | Report as JSON |
+| `/api/resolve?q=` | Pool, mint or URL to the pool address to analyse |
 
-To learn more about Next.js, take a look at the following resources:
+## Design
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The UI uses **Nightglass**, a site-agnostic design language measured from supaste.com's production CSS: a black canvas, frosted glass panels, a sky-blue glow, Inter Display headings with an Instrument Serif italic second line, 30px radii and blur-in motion. Tokens are in [`design/tokens.json`](design/tokens.json) and the rationale is in [`design/DESIGN.md`](design/DESIGN.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js 16 (Cache Components), Tailwind CSS 4, shadcn/ui (Base UI), Motion, NumberFlow and Lucide icons.
