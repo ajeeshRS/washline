@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="16" cy="16" r="16" fill="#fff"/>
-  <g fill="none" stroke="#000" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 4)">
-    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-    <circle cx="12" cy="12" r="3"/>
-    <path d="m16 16-1.9-1.9"/>
+  <style>.ink{fill:#000}@media (prefers-color-scheme:dark){.ink{fill:#fff}}</style>
+  <defs><clipPath id="c"><circle cx="16" cy="16" r="15"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <path class="ink" d="M-1 16.9C4 12.4 10 12.4 16 16.9C22 21.4 27 21.4 33 16.9V-1H-1Z"/>
+    <path fill="#0080ff" d="M-1 19.1C4 14.6 10 14.6 16 19.1C22 23.6 27 23.6 33 19.1L33 23.4C27 27.9 22 27.9 16 23.4C10 18.9 4 18.9 -1 23.4Z"/>
+    <path fill="#0080ff" d="M-1 25.6C4 21.1 10 21.1 16 25.6C22 30.1 27 30.1 33 25.6V33H-1Z"/>
   </g>
 </svg>

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 /**
- * Nightglass pill button. Primary is white on black; secondary is glass.
+ * Nightglass pill button. Primary is ink on canvas (white on black in dark mode); secondary is glass.
  * Press settles to 0.97 in 120ms; hover only changes colour.
  */
 const buttonVariants = cva(
@@ -11,7 +11,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white text-black hover:bg-white/90",
+        default: "bg-ink text-canvas hover:bg-ink/88",
         secondary: "glass text-ink hover:bg-glass-2",
         outline: "border-edge bg-transparent text-ink hover:bg-glass-1",
         ghost: "text-ink-2 hover:bg-glass-1 hover:text-ink",

@@ -3,10 +3,13 @@
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { useTheme } from "@/components/theme"
+
 const Toaster = ({ ...props }: ToasterProps) => {
+  const theme = useTheme()
   return (
     <Sonner
-      theme="dark"
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4 text-good" />,
@@ -17,9 +20,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "rgb(18 18 18 / 0.85)",
-          "--normal-text": "#ffffff",
-          "--normal-border": "rgb(255 255 255 / 0.1)",
+          "--normal-bg": "color-mix(in srgb, var(--overlay) 88%, transparent)",
+          "--normal-text": "var(--ink)",
+          "--normal-border": "var(--edge)",
           "--border-radius": "30px",
         } as React.CSSProperties
       }

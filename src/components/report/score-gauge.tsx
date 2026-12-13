@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react"
 import { useEffect, useState } from "react"
 
 import type { Verdict } from "@/lib/score"
-import { VERDICT_HEX } from "@/lib/verdict"
+import { VERDICT_META } from "@/lib/verdict"
 
 const SIZE = 240
 const STROKE = 14
@@ -36,7 +36,7 @@ const EASE = [0.23, 1, 0.32, 1] as const
 export function ScoreGauge({ score, verdict }: { score: number; verdict: Verdict }) {
   const reduce = useReducedMotion()
   const [shown, setShown] = useState(0)
-  const color = VERDICT_HEX[verdict]
+  const color = VERDICT_META[verdict].color
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setShown(score))
@@ -52,13 +52,13 @@ export function ScoreGauge({ score, verdict }: { score: number; verdict: Verdict
             <feGaussianBlur stdDeviation="8" />
           </filter>
         </defs>
-        <path d={TRACK} fill="none" stroke="rgb(255 255 255 / 0.08)" strokeWidth={STROKE} strokeLinecap="round" />
+        <path d={TRACK} fill="none" className="stroke-ink/8" strokeWidth={STROKE} strokeLinecap="round" />
         {score > 0 ? (
           <>
             <motion.path
               d={TRACK}
               fill="none"
-              stroke={color}
+              style={{ stroke: color }}
               strokeWidth={STROKE}
               strokeLinecap="round"
               opacity={0.45}
@@ -70,7 +70,7 @@ export function ScoreGauge({ score, verdict }: { score: number; verdict: Verdict
             <motion.path
               d={TRACK}
               fill="none"
-              stroke={color}
+              style={{ stroke: color }}
               strokeWidth={STROKE}
               strokeLinecap="round"
               initial={{ pathLength: reduce ? score / 100 : 0 }}

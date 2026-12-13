@@ -38,6 +38,7 @@ export const VERDICT_META: Record<
   },
 }
 
+/** Fixed dark-theme hex values, for the share cards (next/og has no CSS variables). */
 export const VERDICT_HEX: Record<Verdict, string> = {
   real: "#3fd69a",
   suspicious: "#f5b13d",

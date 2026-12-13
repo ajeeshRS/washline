@@ -50,14 +50,14 @@ const SIGNALS: Array<{ Icon: LucideIcon; title: string; body: string; real: stri
 ]
 
 const BANDS = [
-  { verdict: "wash" as const, label: "Likely Wash", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "bg-critical text-black" },
+  { verdict: "wash" as const, label: "Likely Wash", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "bg-critical text-canvas" },
   {
     verdict: "suspicious" as const,
     label: "Suspicious",
     range: `${VERDICT_THRESHOLDS.suspicious}–${VERDICT_THRESHOLDS.real - 1}`,
-    className: "bg-warning text-black",
+    className: "bg-warning text-canvas",
   },
-  { verdict: "real" as const, label: "Real", range: `${VERDICT_THRESHOLDS.real}–100`, className: "bg-good text-black" },
+  { verdict: "real" as const, label: "Real", range: `${VERDICT_THRESHOLDS.real}–100`, className: "bg-good text-canvas" },
 ]
 
 export function MethodSection() {
@@ -80,8 +80,8 @@ export function MethodSection() {
 
         <Stagger inView className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SIGNALS.map(({ Icon, title, body, real, wash }) => (
-            <StaggerItem key={title} className="flex flex-col gap-5 rounded-xl border border-edge bg-paper-strong p-6">
-              <span className="grid size-10 place-items-center rounded-full bg-black text-white">
+            <StaggerItem key={title} className="flex flex-col gap-5 rounded-xl border border-edge bg-raised p-6">
+              <span className="grid size-10 place-items-center rounded-full bg-ink text-canvas">
                 <Icon className="size-[18px]" />
               </span>
               <div className="flex flex-col gap-2">
@@ -89,11 +89,11 @@ export function MethodSection() {
                 <p className="type-body text-ink-2">{body}</p>
               </div>
               <dl className="mt-auto grid grid-cols-2 gap-2 text-xs">
-                <div className="flex flex-col gap-1 rounded-md bg-paper p-3">
+                <div className="flex flex-col gap-1 rounded-md bg-canvas p-3">
                   <dt className="type-micro text-ink-3">Real</dt>
                   <dd className="font-semibold">{real}</dd>
                 </div>
-                <div className="flex flex-col gap-1 rounded-md bg-paper p-3">
+                <div className="flex flex-col gap-1 rounded-md bg-canvas p-3">
                   <dt className="type-micro text-ink-3">Wash</dt>
                   <dd className="font-semibold">{wash}</dd>
                 </div>

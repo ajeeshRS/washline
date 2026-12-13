@@ -40,8 +40,9 @@ plus a handful of utilities (`glass`, `type-*`, `focus-ring`).
 5. **30px is the shape.** Panels and pill buttons share the 30px radius. Nested
    shapes subtract their padding (a 7px-padded track inside 30px holds 23px
    children).
-6. **Colour blocking.** Long pages can drop into a light `paper` band
-   (`.surface-paper` flips the semantic tokens locally) and back to black.
+6. **Colour blocking.** Long pages can drop into a band of the opposite theme
+   (`.surface-paper` flips the semantic tokens locally): a light band on the
+   dark site, a black band on the light site.
 7. **Icons, never text arrows.** Every arrow, chevron and status mark is a
    Lucide icon. No `→`, `↗` or `>` characters in UI copy.
 
@@ -51,12 +52,44 @@ plus a handful of utilities (`glass`, `type-*`, `focus-ring`).
 | --- | --- |
 | Glass panel | `glass.fill-1` + `blur.glass` + 1px `glass.edge` + `shadow.glass-edge`, radius 30px. |
 | Hero frame | `glass.fill-3` + 1px `glass.edge-strong` + `shadow.glass-bevel`. One per page. |
-| Pill button | Radius `pill`. Primary is white on black text. Secondary is `glass.fill-1`. Press scales to 0.97 in 120ms. |
+| Pill button | Radius `pill`. Primary is ink on canvas (white on black in dark, black on white in light). Secondary is `glass.fill-1`. Press scales to 0.97 in 120ms. |
 | Shine CTA | On hover a 45° `gradient.shine` sweeps across the primary CTA once (1s, `easing.out`). |
 | Icon swap link | On hover the arrow icon leaves to the right and a copy enters from the left (300ms, `easing.out`). |
 | Eyebrow chip | Glass pill, mono `micro` text, optional live dot. Opens a section. |
 | Serif reply | Second headline line in the italic serif, same size, tracking `-0.02em`. |
 | Orbit badge | Circular mono text on a path, one turn every 24s. Decorative; stops under reduced motion. |
+
+## Themes
+
+Dark is the default and the reference. Light mode keeps every token name and
+swaps values in `globals.css` (`:root.light`):
+
+| Role | Dark | Light |
+| --- | --- | --- |
+| Canvas / raised | `#000` / `#0d0d0d` | `#f7f7f7` / `#fff` |
+| Ink | white at 100/60/40/20% | black at 100/62/47/20% |
+| Glass fill | white 10–20% | white 72–90%, plus a soft drop shadow |
+| Edge | white 10% | black 8% |
+| Status good / warning / critical | `#3fd69a` `#f5b13d` `#ff4f6e` | `#08875c` `#b45309` `#d61f45` (text contrast ≥ 4.5:1 on white) |
+| Series organic / flagged | `#2f9bff` / `#ff4f6e` | `#0a6fd6` / `#d61f45` (validated on `#fff`) |
+| Sky glow | deep indigo to sky | sky to pale blue, so dark text stays legible over it |
+
+The theme follows the OS until the visitor picks one with the nav toggle; the
+choice is stored in `localStorage` and applied by an inline script before first
+paint. Switching crossfades through the View Transitions API. Share cards stay
+dark in both themes.
+
+## Brand mark
+
+A circle cut by a waterline: solid above (the real volume, in ink), two
+`#0080ff` wave bands below (the wash). Geometry lives in `src/lib/logo.ts` and
+is shared by the `LogoMark` component, the favicon and the share cards. It is
+built from plain filled paths clipped to a circle, so it renders anywhere
+(including next/og). Minimum size 16px.
+
+Data attribution uses CoinGecko's official, unmodified lockup
+(`public/brand/`, from brand.coingecko.com): white text on dark, dark text on
+light, with the words "On-chain data powered by" beside it.
 
 ## Motion
 
@@ -68,6 +101,9 @@ plus a handful of utilities (`glass`, `type-*`, `focus-ring`).
 - **Hover is transform plus opacity only**, 300ms `easing.out`, and only on
   devices with a fine pointer (`@media (hover: hover) and (pointer: fine)`).
 - **Press feedback** is `scale(0.97)` in 120ms.
+- **Never blur a wrapper of glass.** A `filter` on an ancestor stops
+  `backdrop-filter` from blurring the page beneath, so the fixed nav enters
+  with `drop-in` (opacity + y, no blur).
 - **Reduced motion** keeps the fades and drops blur, translation, the sheen and
   the orbit.
 

@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { ArrowIcon } from "@/components/arrow-icon"
 import { BriefList, BriefListSkeleton } from "@/components/brief/brief-list"
 import { CheckForm } from "@/components/check-form"
+import { CoinGeckoLogo } from "@/components/coingecko-logo"
 import { Eyebrow } from "@/components/eyebrow"
 import { MethodSection } from "@/components/home/method-section"
 import { FocusIn, Stagger, StaggerItem } from "@/components/motion/focus-in"
@@ -27,7 +28,8 @@ export default function Home() {
           <StaggerItem>
             <Eyebrow live>
               <Radar />
-              Live on Solana · CoinGecko on-chain data
+              Live on Solana · data by
+              <CoinGeckoLogo height={14} className="-ml-0.5" />
             </Eyebrow>
           </StaggerItem>
           <StaggerItem className="mt-7">

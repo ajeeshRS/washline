@@ -8,9 +8,6 @@ import type { TapePoint } from "@/lib/score"
 
 const HEIGHT = 280
 const PAD = { top: 16, right: 12, bottom: 28, left: 44 }
-const SURFACE = "#0d0d0d"
-const ORGANIC = "#2f9bff"
-const FLAGGED = "#ff4f6e"
 
 const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
 
@@ -92,30 +89,30 @@ export function TradeTape({ points }: { points: TapePoint[] }) {
       >
         {geo.decades.map((d) => (
           <g key={d}>
-            <line x1={PAD.left} x2={width - PAD.right} y1={geo.y(10 ** d)} y2={geo.y(10 ** d)} stroke="rgb(255 255 255 / 0.08)" />
+            <line x1={PAD.left} x2={width - PAD.right} y1={geo.y(10 ** d)} y2={geo.y(10 ** d)} className="stroke-edge" />
             <text
               x={PAD.left - 8}
               y={geo.y(10 ** d)}
               textAnchor="end"
               dominantBaseline="middle"
-              className="fill-[rgb(255_255_255/0.4)] font-mono text-[10px]"
+              className="fill-ink-3 font-mono text-[10px]"
             >
               {decadeLabel(d)}
             </text>
           </g>
         ))}
-        <text x={PAD.left} y={HEIGHT - 8} className="fill-[rgb(255_255_255/0.4)] font-mono text-[10px]">
+        <text x={PAD.left} y={HEIGHT - 8} className="fill-ink-3 font-mono text-[10px]">
           {timeFmt.format(geo.t0)} UTC
         </text>
-        <text x={width - PAD.right} y={HEIGHT - 8} textAnchor="end" className="fill-[rgb(255_255_255/0.4)] font-mono text-[10px]">
+        <text x={width - PAD.right} y={HEIGHT - 8} textAnchor="end" className="fill-ink-3 font-mono text-[10px]">
           {timeFmt.format(geo.t1)} UTC
         </text>
 
         {geo.plotted.map((p, i) =>
           p.flagged ? (
-            <circle key={i} cx={p.cx} cy={p.cy} r={3.5} fill={FLAGGED} stroke={SURFACE} strokeWidth={1.5} />
+            <circle key={i} cx={p.cx} cy={p.cy} r={3.5} strokeWidth={1.5} className="fill-series-2 stroke-raised" />
           ) : (
-            <circle key={i} cx={p.cx} cy={p.cy} r={3} fill={SURFACE} stroke={ORGANIC} strokeWidth={1.5} />
+            <circle key={i} cx={p.cx} cy={p.cy} r={3} strokeWidth={1.5} className="fill-raised stroke-series-1" />
           ),
         )}
 
@@ -125,8 +122,8 @@ export function TradeTape({ points }: { points: TapePoint[] }) {
             cy={active.cy}
             r={7}
             fill="none"
-            stroke="#ffffff"
             strokeWidth={1.5}
+            className="stroke-ink"
             pointerEvents="none"
           />
         ) : null}
@@ -145,7 +142,7 @@ export function TradeTape({ points }: { points: TapePoint[] }) {
             <span
               aria-hidden
               className="size-2 rounded-full"
-              style={active.flagged ? { background: FLAGGED } : { boxShadow: `inset 0 0 0 1.5px ${ORGANIC}` }}
+              style={active.flagged ? { background: "var(--series-2)" } : { boxShadow: "inset 0 0 0 1.5px var(--series-1)" }}
             />
             {active.flagged ? "Flagged wallet" : "Organic"} · {active.side === "buy" ? "Buy" : "Sell"}
           </div>
@@ -164,11 +161,11 @@ export function TapeLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-ink-2">
       <span className="inline-flex items-center gap-2">
-        <span aria-hidden className="size-2.5 rounded-full" style={{ boxShadow: `inset 0 0 0 1.5px ${ORGANIC}` }} />
+        <span aria-hidden className="size-2.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1.5px var(--series-1)" }} />
         Organic trade
       </span>
       <span className="inline-flex items-center gap-2">
-        <span aria-hidden className="size-2.5 rounded-full" style={{ background: FLAGGED }} />
+        <span aria-hidden className="size-2.5 rounded-full" style={{ background: "var(--series-2)" }} />
         Flagged wallet
       </span>
     </div>

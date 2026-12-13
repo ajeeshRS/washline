@@ -1,5 +1,4 @@
-import { ScanSearch } from "lucide-react"
-
+import { LogoMark } from "@/components/logo-mark"
 import { cn } from "@/lib/utils"
 
 /** Circular mono text turning once every 24s around an icon. Decorative; stops under reduced motion. */
@@ -10,14 +9,14 @@ export function OrbitBadge({ text, className }: { text: string; className?: stri
         <defs>
           <path id="orbit-path" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" />
         </defs>
-        <text className="fill-[rgb(255_255_255/0.6)] font-mono text-[10.5px] uppercase">
+        <text className="fill-ink-2 font-mono text-[10.5px] uppercase">
           <textPath href="#orbit-path" textLength={322} lengthAdjust="spacing">
             {text}
           </textPath>
         </text>
       </svg>
       <span className="glass-bevel grid size-14 place-items-center rounded-full">
-        <ScanSearch className="size-6" strokeWidth={2} />
+        <LogoMark className="size-8" />
       </span>
     </div>
   )

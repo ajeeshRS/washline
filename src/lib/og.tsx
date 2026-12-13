@@ -1,12 +1,25 @@
 import "server-only"
 
+import { readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { ReactNode } from "react"
 
+import { logoSvg } from "@/lib/logo"
+
 export const OG_SIZE = { width: 1200, height: 630 }
 
 const fontDir = join(process.cwd(), "assets/fonts")
+
+const svgDataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
+
+/** The mark in white for the dark card. */
+const LOGO_SRC = svgDataUri(logoSvg({ ink: "#ffffff", size: 40 }))
+
+/** CoinGecko's official lockup for dark backgrounds (public/brand). */
+const COINGECKO_SRC = svgDataUri(
+  readFileSync(join(process.cwd(), "public/brand/coingecko-on-dark.svg"), "utf8"),
+)
 
 let fontsPromise: Promise<
   Array<{ name: string; data: Buffer; weight: 400 | 500 | 700; style: "normal" | "italic" }>
@@ -59,27 +72,8 @@ export function OgFrame({ children, right, footer }: { children: ReactNode; righ
       />
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 9999,
-              background: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {/* lucide scan-search */}
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-              <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-              <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-              <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-              <circle cx="12" cy="12" r="3" />
-              <path d="m16 16-1.9-1.9" />
-            </svg>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain img */}
+          <img src={LOGO_SRC} width={40} height={40} alt="" />
           <div style={{ display: "flex", alignItems: "baseline", fontSize: 28, fontWeight: 700, letterSpacing: "-0.05em" }}>
             Wash or&nbsp;
             <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, fontSize: 32, letterSpacing: "-0.02em" }}>
@@ -116,7 +110,11 @@ export function OgFrame({ children, right, footer }: { children: ReactNode; righ
         }}
       >
         <span>{footer}</span>
-        <span>Powered by CoinGecko on-chain data</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          On-chain data powered by
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain img */}
+          <img src={COINGECKO_SRC} width={119} height={26} alt="CoinGecko" />
+        </span>
       </div>
     </div>
   )

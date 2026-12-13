@@ -1,7 +1,7 @@
-import { Database } from "lucide-react"
 import Link from "next/link"
 
 import { ArrowIcon } from "@/components/arrow-icon"
+import { CoinGeckoLogo } from "@/components/coingecko-logo"
 import { Wordmark } from "@/components/site/wordmark"
 
 export function SiteFooter() {
@@ -20,10 +20,11 @@ export function SiteFooter() {
             href="https://www.coingecko.com/en/api"
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-2 text-[13px] font-semibold text-ink-2 transition-colors duration-200 hover:text-ink"
+            aria-label="On-chain data powered by CoinGecko"
+            className="group inline-flex items-center gap-2.5 text-[13px] font-semibold text-ink-2 transition-colors duration-200 hover:text-ink"
           >
-            <Database className="size-3.5" />
-            Powered by CoinGecko on-chain data
+            On-chain data powered by
+            <CoinGeckoLogo height={22} />
             <ArrowIcon direction="up-right" className="size-3.5" />
           </Link>
           <p className="type-micro text-ink-4">Solana · DEX pools · Refreshed on demand</p>

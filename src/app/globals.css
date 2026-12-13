@@ -4,7 +4,8 @@
 
 /* Nightglass — see design/DESIGN.md and design/tokens.json */
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(:root:not(.light) *));
+@custom-variant light (&:is(.light *));
 @custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
 
 @theme inline {
@@ -37,10 +38,7 @@
   --color-canvas: var(--canvas);
   --color-raised: var(--raised);
   --color-overlay: var(--overlay);
-  --color-paper: #f7f7f7;
-  --color-paper-strong: #ffffff;
-  --color-paper-line: #e3e3e3;
-  --color-fog: #7b828e;
+  --color-fog: var(--fog);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -50,17 +48,18 @@
   --color-glass-3: var(--glass-3);
   --color-edge: var(--edge);
   --color-edge-strong: var(--edge-strong);
+  --color-edge-field: var(--edge-field);
   --color-deep: #190096;
   --color-blue: #006fff;
   --color-azure: #0080ff;
   --color-sky: #78d2ff;
   --color-indigo: #5f61ed;
   --color-lavender: #9191ff;
-  --color-good: #3fd69a;
-  --color-warning: #f5b13d;
-  --color-critical: #ff4f6e;
-  --color-series-1: #2f9bff;
-  --color-series-2: #ff4f6e;
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
 
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-display: var(--font-inter), "Inter", system-ui, sans-serif;
@@ -121,7 +120,13 @@
   }
 }
 
-:root {
+/*
+ * Themes. Dark is the default; `html.light` switches to light. A
+ * `.surface-paper` band always shows the opposite theme (a light band on the
+ * dark site, a dark band on the light site), so the colour-block rhythm holds.
+ */
+:root,
+.light .surface-paper {
   color-scheme: dark;
 
   --canvas: #000000;
@@ -134,8 +139,20 @@
   --glass-1: rgb(255 255 255 / 0.1);
   --glass-2: rgb(255 255 255 / 0.15);
   --glass-3: rgb(255 255 255 / 0.2);
+  --glass-highlight: rgb(255 255 255 / 0.12);
+  --glass-lowlight: rgb(255 255 255 / 0.04);
+  --glass-drop: 0 0 #0000;
   --edge: rgb(255 255 255 / 0.1);
   --edge-strong: rgb(255 255 255 / 0.6);
+  --edge-field: rgb(255 255 255 / 0.28);
+  --fog: #7b828e;
+
+  --good: #3fd69a;
+  --warning: #f5b13d;
+  --critical: #ff4f6e;
+  --series-1: #2f9bff;
+  --series-2: #ff4f6e;
+  --sky-glow: linear-gradient(180deg, #190096 0%, #0080ff 21%, #78d2ff 53%, rgb(255 255 255 / 0) 100%);
 
   --background: var(--canvas);
   --foreground: #ffffff;
@@ -151,36 +168,67 @@
   --muted-foreground: rgb(255 255 255 / 0.6);
   --accent: rgb(255 255 255 / 0.1);
   --accent-foreground: #ffffff;
-  --destructive: #ff4f6e;
+  --destructive: var(--critical);
   --border: rgb(255 255 255 / 0.1);
   --input: rgb(255 255 255 / 0.15);
   --ring: #0080ff;
-  --chart-1: #2f9bff;
-  --chart-2: #ff4f6e;
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
   --chart-3: #78d2ff;
   --chart-4: #9191ff;
-  --chart-5: #7b828e;
+  --chart-5: var(--fog);
   --radius: 12px;
 }
 
-/* Light colour-block band: flips the semantic tokens locally */
+:root.light,
 .surface-paper {
   color-scheme: light;
-  --ink: #000000;
-  --ink-2: rgb(0 0 0 / 0.6);
-  --ink-3: rgb(0 0 0 / 0.45);
-  --ink-4: rgb(0 0 0 / 0.2);
-  --glass-1: rgb(0 0 0 / 0.04);
-  --glass-2: rgb(0 0 0 / 0.07);
-  --glass-3: rgb(0 0 0 / 0.1);
-  --edge: #e3e3e3;
-  --edge-strong: rgb(0 0 0 / 0.2);
+
+  --canvas: #f7f7f7;
   --raised: #ffffff;
+  --overlay: #ffffff;
+  --ink: #000000;
+  --ink-2: rgb(0 0 0 / 0.62);
+  --ink-3: rgb(0 0 0 / 0.47);
+  --ink-4: rgb(0 0 0 / 0.2);
+  --glass-1: rgb(255 255 255 / 0.72);
+  --glass-2: rgb(255 255 255 / 0.82);
+  --glass-3: rgb(255 255 255 / 0.9);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-lowlight: rgb(0 0 0 / 0.03);
+  --glass-drop: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.14);
+  --edge: rgb(0 0 0 / 0.08);
+  --edge-strong: rgb(0 0 0 / 0.16);
+  --edge-field: rgb(0 0 0 / 0.14);
+  --fog: #6b7280;
+
+  --good: #08875c;
+  --warning: #b45309;
+  --critical: #d61f45;
+  --series-1: #0a6fd6;
+  --series-2: #d61f45;
+  --sky-glow: linear-gradient(180deg, #78d2ff 0%, #a9dfff 28%, #d6efff 55%, rgb(247 247 247 / 0) 100%);
+
   --foreground: #000000;
-  --border: #e3e3e3;
-  --muted-foreground: rgb(0 0 0 / 0.6);
-  background-color: #f7f7f7;
-  color: #000000;
+  --card-foreground: #000000;
+  --popover-foreground: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(0 0 0 / 0.05);
+  --secondary-foreground: #000000;
+  --muted: rgb(0 0 0 / 0.04);
+  --muted-foreground: rgb(0 0 0 / 0.62);
+  --accent: rgb(0 0 0 / 0.05);
+  --accent-foreground: #000000;
+  --border: rgb(0 0 0 / 0.08);
+  --input: rgb(0 0 0 / 0.12);
+  --ring: #006fff;
+}
+
+/* Colour-block band in the opposite theme */
+.surface-paper {
+  background-color: var(--canvas);
+  color: var(--ink);
 }
 
 @layer base {
@@ -201,8 +249,8 @@
     letter-spacing: var(--tracking-body);
   }
   ::selection {
-    background: rgb(0 128 255 / 0.45);
-    color: #ffffff;
+    background: rgb(0 128 255 / 0.35);
+    color: var(--ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-azure);
@@ -216,14 +264,11 @@
     background-color: var(--glass-1);
     border: 1px solid var(--edge);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      inset 0 -1px 0 rgb(255 255 255 / 0.04);
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 var(--glass-lowlight),
+      var(--glass-drop);
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
-  }
-  .surface-paper .glass {
-    background-color: #ffffff;
-    box-shadow: none;
   }
   /* Hero frame: one per page */
   .glass-bevel {
@@ -233,18 +278,20 @@
       inset 0 2px 4px rgb(255 255 255 / 0.2),
       inset 0 4px 8px rgb(255 255 255 / 0.25),
       inset 0 -20px 20px rgb(255 255 255 / 0.25),
-      inset 0 -1px 0 rgb(255 255 255 / 0.4);
+      inset 0 -1px 0 rgb(255 255 255 / 0.4),
+      var(--glass-drop);
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
   }
   /* Field glass: the bevel, quieter, so text inside stays legible */
   .glass-field {
     background-color: var(--glass-2);
-    border: 1px solid rgb(255 255 255 / 0.28);
+    border: 1px solid var(--edge-field);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.3),
       inset 0 2px 6px rgb(255 255 255 / 0.08),
-      inset 0 -12px 18px rgb(255 255 255 / 0.06);
+      inset 0 -12px 18px rgb(255 255 255 / 0.06),
+      var(--glass-drop);
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
   }
@@ -322,7 +369,7 @@
   }
 
   .sky-glow {
-    background: linear-gradient(180deg, #190096 0%, #0080ff 21%, #78d2ff 53%, rgb(255 255 255 / 0) 100%);
+    background: var(--sky-glow);
   }
   .sky-line {
     background: linear-gradient(90deg, #0080ff 0%, #78d2ff 100%);
@@ -346,10 +393,21 @@
   animation: focus-in 800ms var(--ease-out-strong) both;
   animation-delay: var(--focus-delay, 0s);
 }
+/* Same entrance without the blur, for wrappers of backdrop-blurred glass */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+.drop-in {
+  animation: drop-in 800ms var(--ease-out-strong) both;
+}
 
 /* Reduced motion: keep fades, drop movement and loops */
 @media (prefers-reduced-motion: reduce) {
-  .focus-in {
+  .focus-in,
+  .drop-in {
     animation-name: fade-in;
   }
   .animate-orbit,

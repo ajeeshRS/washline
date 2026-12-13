@@ -4,6 +4,7 @@ import { Fragment_Mono, Instrument_Serif, Inter } from "next/font/google"
 import { MotionProvider } from "@/components/motion/focus-in"
 import { SiteFooter } from "@/components/site/footer"
 import { SiteHeader } from "@/components/site/header"
+import { THEME_INIT_SCRIPT } from "@/components/theme"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -44,13 +45,24 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f7" },
+  ],
+  colorScheme: "dark light",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSerif.variable} ${fragmentMono.variable} h-full`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${instrumentSerif.variable} ${fragmentMono.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Sets the theme class before first paint, so there is no flash of the wrong theme. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-clip">
         <MotionProvider>
           <TooltipProvider delay={150}>
