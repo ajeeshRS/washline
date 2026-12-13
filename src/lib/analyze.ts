@@ -10,7 +10,7 @@ import { computeReport, quickScore, type Report } from "@/lib/score"
 /** Full Reality Score report for one pool, or null if the pool does not exist. */
 export async function analyzePool(address: string): Promise<Report | null> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("pool")
   cacheTag(`report:${address}`)
 
   const pool = await getPool(address)
@@ -109,7 +109,7 @@ export async function readSamplePools(): Promise<Pool[]> {
 /** A few live pools for the "try one" chips on the home page. */
 export async function getSamplePools(): Promise<Pool[]> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("feed")
 
   const pools = await listPools("trending-1h")
   return pools.filter((p) => p.volume24h >= 20_000).slice(0, 4)

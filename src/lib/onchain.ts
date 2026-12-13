@@ -203,7 +203,7 @@ function normalisePool(raw: RawPool, included: Included = []): Pool {
 
 export async function getPool(address: string): Promise<Pool | null> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("pool")
   cacheTag(`pool:${address}`)
 
   const res = await gecko<{ data: RawPool; included?: Included }>(
@@ -215,7 +215,7 @@ export async function getPool(address: string): Promise<Pool | null> {
 /** The most recent trades in the pool (the API serves up to 300 from the last 24h). */
 export async function getTrades(poolAddress: string): Promise<Trade[]> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("pool")
   cacheTag(`trades:${poolAddress}`)
 
   const res = await gecko<{ data: RawTrade[] }>(`/networks/${NETWORK}/pools/${poolAddress}/trades`)
@@ -241,7 +241,7 @@ export async function getTrades(poolAddress: string): Promise<Trade[]> {
 
 export async function getHolders(tokenAddress: string): Promise<Holders> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("pool")
   cacheTag(`holders:${tokenAddress}`)
 
   const [info, history] = await Promise.all([
@@ -290,7 +290,7 @@ export type PoolFeed = "trending-1h" | "trending-24h" | "new"
 /** Lists Solana pools from the trending and new-pool feeds (pool attributes only). */
 export async function listPools(feed: PoolFeed): Promise<Pool[]> {
   "use cache"
-  cacheLife("minutes")
+  cacheLife("feed")
   cacheTag(`feed:${feed}`)
 
   const path =

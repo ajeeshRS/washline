@@ -26,7 +26,7 @@ export function SiteFooter() {
             Powered by CoinGecko on-chain data
             <ArrowIcon direction="up-right" className="size-3.5" />
           </Link>
-          <p className="type-micro text-ink-4">Solana · DEX pools · Updated every minute</p>
+          <p className="type-micro text-ink-4">Solana · DEX pools · Refreshed on demand</p>
         </div>
       </div>
     </footer>

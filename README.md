@@ -38,6 +38,18 @@ pnpm dev
 
 Without a key the app falls back to the public GeckoTerminal API (same data, about 30 requests a minute). A Demo key raises the limit. A Pro key also adds 24h holder growth and a deeper daily brief (14 pools instead of 6).
 
+### API credit usage
+
+Nothing polls CoinGecko. Every response is cached, and a cache entry is only refetched when someone requests it after it has gone stale, so an idle deployment makes no calls at all. The lifetimes are set in `next.config.ts`:
+
+| Data | Refetched at most | Calls per refetch |
+| --- | --- | --- |
+| One pool's report (stats, trades, holders) | every 5 min, per pool, while it is being viewed | 3 (4 on Pro) |
+| Home page sample pools | every 15 min | 1 |
+| Daily brief | every hour | about 21 (about 59 on Pro) |
+
+Worst case with visitors around the clock, the brief and sample pools cost about 18k calls a month (about 45k on Pro). Each distinct pool someone checks adds 3–4 calls.
+
 ```bash
 pnpm test    # scoring unit tests (vitest)
 pnpm lint
