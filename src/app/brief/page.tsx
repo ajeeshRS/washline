@@ -1,12 +1,10 @@
-import { Activity, CalendarDays, Gauge, ShieldX, type LucideIcon } from "lucide-react"
+import { Activity, Gauge, ShieldX, type LucideIcon } from "lucide-react"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { BriefList, BriefListSkeleton } from "@/components/brief/brief-list"
-import { Eyebrow } from "@/components/eyebrow"
 import { FocusIn, Stagger, StaggerItem } from "@/components/motion/focus-in"
 import { SharePanel } from "@/components/report/share-panel"
-import { SkyGlow } from "@/components/sky-glow"
 import { readBrief } from "@/lib/analyze"
 import { longDate, timeUtc, usd } from "@/lib/format"
 
@@ -18,27 +16,19 @@ export const metadata: Metadata = {
 export default function BriefPage() {
   return (
     <div className="relative isolate">
-      <SkyGlow />
-      <section className="mx-auto flex w-full max-w-content flex-col gap-10 px-4 pt-32 sm:px-10 sm:pt-40">
-        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <section className="wrap flex flex-col gap-14 pt-32 sm:pt-40">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
           <Stagger delay={0.1} className="flex flex-col items-start gap-6">
             <StaggerItem>
-              <Eyebrow live>
-                <CalendarDays />
-                Daily brief · refreshed hourly
-              </Eyebrow>
-            </StaggerItem>
-            <StaggerItem>
               <h1 className="type-display-xl">
-                Most washed
-                <br />
-                <span className="serif-reply">pools today.</span>
+                Daily brief<br />
+                <span className="text-ink-2">Solana pools ranked by wash trading risk</span>
               </h1>
             </StaggerItem>
-            <StaggerItem className="max-w-[560px]">
-              <p className="type-lead text-ink-2">
-                Every hour we pull Solana&apos;s trending and newly launched pools from CoinGecko, pre-screen them, then run the
-                full wallet-level check on the most suspicious. Lowest Reality Score first.
+            <StaggerItem className="max-w-[440px]">
+              <p className="type-body text-ink-2">
+                Every hour we screen new and trending pools on CoinGecko, then check the wallets behind unusual trades.
+                The lowest Reality Scores appear first.
               </p>
             </StaggerItem>
           </Stagger>
@@ -57,12 +47,12 @@ export default function BriefPage() {
 
 function Tile({ Icon, label, value }: { Icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="glass flex flex-col gap-3 rounded-xl p-5">
+    <div className="flex flex-col gap-6 border-l border-edge px-3 sm:px-5">
       <span className="type-micro inline-flex items-center gap-1.5 text-ink-3">
         <Icon className="size-3" aria-hidden />
         {label}
       </span>
-      <span className="tabular text-[32px] leading-none font-bold tracking-[-0.05em]">{value}</span>
+      <span className="tabular text-[26px] sm:text-[34px] leading-none tracking-[-0.05em]">{value}</span>
     </div>
   )
 }
@@ -96,7 +86,7 @@ async function BriefBody() {
   const { stats } = brief
   return (
     <>
-      <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-4" delay={0.25}>
+      <Stagger className="grid grid-cols-2 gap-y-7 lg:grid-cols-4" delay={0.25}>
         <StaggerItem>
           <Tile Icon={Activity} label="Pools checked" value={`${stats.analysed}`} />
         </StaggerItem>
@@ -111,7 +101,7 @@ async function BriefBody() {
         </StaggerItem>
       </Stagger>
 
-      <FocusIn delay={0.3} className="glass rounded-xl p-4 sm:p-6">
+      <FocusIn delay={0.3} className="border-t border-edge pt-6">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:px-3">
           <h2 className="type-subtitle">{longDate(brief.date)}</h2>
           <span className="type-micro text-ink-3">Updated {timeUtc(brief.generatedAt)}</span>
@@ -125,12 +115,12 @@ async function BriefBody() {
 function BriefBodySkeleton() {
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-y-7 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="glass h-[98px] animate-pulse rounded-xl" />
         ))}
       </div>
-      <div className="glass rounded-xl p-4 sm:p-6">
+      <div className="border-t border-edge pt-6">
         <BriefListSkeleton rows={8} />
         <p className="type-micro pt-4 text-center text-ink-3">Checking trending pools trade by trade. First load takes a few seconds.</p>
       </div>
