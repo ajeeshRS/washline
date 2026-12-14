@@ -3,18 +3,21 @@
 import { CircleAlert, Loader2 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useRouter } from "next/navigation"
-import { useId, useRef, useState, useTransition } from "react"
+import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react"
 
 import { Button } from "@/components/ui/button"
 import { extractAddress } from "@/lib/format"
 import { cn } from "@/lib/utils"
+
+const subscribe = () => () => {}
 
 export function CheckForm({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
   const router = useRouter()
   const inputId = useId()
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
-  const [value, setValue] = useState("")
+  // Let browsers preserve early input, but wait for the submit handler before enabling Check.
+  const ready = useSyncExternalStore(subscribe, () => true, () => false)
   const [error, setError] = useState<string | null>(null)
   const [resolving, setResolving] = useState(false)
   const [navigating, startNavigation] = useTransition()
@@ -49,7 +52,7 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
       className={cn("flex w-full flex-col", className)}
       onSubmit={(e) => {
         e.preventDefault()
-        if (!busy) void check(value)
+        if (!busy && inputRef.current) void check(inputRef.current.value)
       }}
     >
       <label htmlFor={inputId} className="sr-only">
@@ -59,18 +62,15 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
         <input
           ref={inputRef}
           id={inputId}
-          value={value}
           autoFocus={autoFocus}
-          onChange={(e) => {
-            setValue(e.target.value)
+          onChange={() => {
             if (error) setError(null)
           }}
           onPaste={(e) => {
-            // Pasting is the whole demo: if the clipboard holds an address, check it straight away.
             const pasted = e.clipboardData.getData("text")
             if (extractAddress(pasted) && !busy) {
               e.preventDefault()
-              setValue(pasted.trim())
+              e.currentTarget.value = pasted.trim()
               void check(pasted)
             }
           }}
@@ -82,7 +82,7 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
           aria-describedby={error ? errorId : undefined}
           className="h-11 min-w-0 flex-1 rounded-sm border border-edge-field bg-raised px-3 text-base tracking-[-0.01em] placeholder:text-ink-3 aria-invalid:border-critical sm:text-sm"
         />
-        <Button type="submit" aria-label={busy ? "Checking" : "Check pool"} disabled={busy} className="h-11 min-w-20 px-3 sm:px-5">
+        <Button type="submit" aria-label={busy ? "Checking" : "Check pool"} disabled={!ready || busy} className="h-11 min-w-20 px-3 sm:px-5">
           {busy ? <Loader2 className="size-4 animate-spin" /> : "Check"}
         </Button>
       </div>
