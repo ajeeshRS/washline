@@ -1,5 +1,5 @@
 /**
- * The Wash or Real? mark, on a 32×32 grid, clipped to a circle of radius 15.
+ * The Washline mark, on a 32×32 grid, clipped to a circle of radius 15.
  * Solid above the waterline is the real volume; the two blue bands below are
  * the wash. Plain filled paths (no masks), so the same geometry renders in
  * React, the favicon and the next/og share cards.

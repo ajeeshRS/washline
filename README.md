@@ -1,6 +1,8 @@
-# Wash or Real?
+# Washline
 
-How much of a Solana pool’s trading volume remains if you exclude wallets with unusual activity? Wash or Real? lets traders and analysts inspect the swaps behind a volume spike.
+**Is that volume real?**
+
+Washline shows which wallets drive Solana trading volume. Inspect individual swaps and see how much volume remains when you exclude wallets with unusual trading patterns.
 
 1. Open a trending pool or paste a pool address, token mint, GeckoTerminal link or DexScreener link.
 2. Compare the pool’s 24-hour statistics with the sample of up to 300 recent swaps. The chart shows the sample’s time window in UTC.

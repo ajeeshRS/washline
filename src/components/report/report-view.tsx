@@ -68,8 +68,8 @@ export function ReportView({ report }: { report: Report }) {
   const path = `/pool/${pool.address}`
   const remaining = percent(1 - report.washShare, 1)
   const shareText = insufficient
-    ? `${pool.name} on Solana is too early to call. Checked with Wash or Real?`
-    : `${pool.name} · Reality Score ${score}/100. Excluding flagged wallets leaves ${remaining} of volume in a ${report.sample.trades}-swap sample. Inspect the trades on Wash or Real?`
+    ? `${pool.name} on Solana is too early to call. Checked with Washline.`
+    : `${pool.name} · Reality Score ${score}/100. Excluding flagged wallets leaves ${remaining} of volume in a ${report.sample.trades}-swap sample. Inspect the trades on Washline.`
 
   return (
     <div className="flex flex-col gap-5">
@@ -194,7 +194,7 @@ export function ReportView({ report }: { report: Report }) {
               path={path}
               imagePath={`${path}/opengraph-image`}
               shareText={shareText}
-              fileName={`wash-or-real-${pool.base.symbol.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`}
+              fileName={`washline-${pool.base.symbol.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`}
             />
           </Section>
         </div>

@@ -90,7 +90,7 @@ async function BriefShare() {
         path="/brief"
         imagePath="/brief/opengraph-image"
         shareText={`Solana volume brief · ${brief.stats.likelyWash} of ${brief.stats.analysed} shortlisted pools scored below 40/100. Explore the wallet patterns behind each score.`}
-        fileName={`wash-or-real-brief-${brief.date}.png`}
+        fileName={`washline-brief-${brief.date}.png`}
       />
     </FocusIn>
   )

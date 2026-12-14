@@ -20,7 +20,7 @@ export default function Home() {
             Is that volume<br />real?
           </h1>
           <p className="mt-6 max-w-sm text-[17px] leading-snug tracking-[-0.02em] text-ink-2">
-            How much trading remains when you exclude wallets with unusual patterns? Check any Solana pool.
+            See which wallets drive Solana trading volume. Filter unusual trading patterns and inspect individual swaps.
           </p>
           <CheckForm className="mt-7 max-w-lg" />
         </section>

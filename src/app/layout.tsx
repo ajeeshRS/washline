@@ -25,14 +25,15 @@ const fragmentMono = Fragment_Mono({
 })
 
 export const metadata: Metadata = {
+  applicationName: "Washline",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "Wash or Real? — Solana pool volume analysis",
-    template: "%s · Wash or Real?",
+    default: "Washline — Solana pool volume analysis",
+    template: "%s · Washline",
   },
   description:
     "Explore Solana trading volume, filter unusual wallet patterns and verify individual swaps with CoinGecko on-chain data.",
-  openGraph: { siteName: "Wash or Real?", type: "website" },
+  openGraph: { siteName: "Washline", type: "website" },
   twitter: { card: "summary_large_image" },
 }
 

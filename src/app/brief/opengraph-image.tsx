@@ -4,7 +4,7 @@ import { readBrief } from "@/lib/analyze"
 import { OG_SIZE, OgFrame, ogFonts } from "@/lib/og"
 import { VERDICT_HEX } from "@/lib/verdict"
 
-export const alt = "Solana pool Reality Scores"
+export const alt = "Washline daily brief — Solana pool Reality Scores"
 export const size = OG_SIZE
 export const contentType = "image/png"
 

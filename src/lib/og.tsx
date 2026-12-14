@@ -60,7 +60,7 @@ export function OgFrame({ children, right, footer }: { children: ReactNode; righ
           {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain img */}
           <img src={LOGO_SRC} width={40} height={40} alt="" />
           <div style={{ display: "flex", alignItems: "baseline", fontSize: 28, fontWeight: 500, letterSpacing: "-0.05em" }}>
-            Wash or Real?
+            Washline
           </div>
         </div>
         <div

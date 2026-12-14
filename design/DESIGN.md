@@ -1,4 +1,4 @@
-# Wash or Real?
+# Washline
 
 The current theme lives in [globals.css](../src/app/globals.css). The layout takes inspiration from [Lightspark](https://www.lightspark.com/).
 

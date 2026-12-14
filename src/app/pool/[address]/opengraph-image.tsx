@@ -5,7 +5,7 @@ import { count, percent, usd } from "@/lib/format"
 import { OG_SIZE, OgFrame, OgStat, ogFonts } from "@/lib/og"
 import { VERDICT_HEX, VERDICT_META } from "@/lib/verdict"
 
-export const alt = "Wash or Real? share card"
+export const alt = "Washline share card"
 export const size = OG_SIZE
 export const contentType = "image/png"
 
@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ address: str
   if (!report) {
     return new ImageResponse(
       (
-        <OgFrame right="Solana" footer="washorreal">
+        <OgFrame right="Solana" footer="Washline">
           <div style={{ display: "flex", flex: 1, alignItems: "center", fontSize: 72, fontWeight: 500, letterSpacing: "-0.05em" }}>
             Pool not found
           </div>

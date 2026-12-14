@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 
 import { OG_SIZE, OgFrame, ogFonts } from "@/lib/og"
 
-export const alt = "Wash or Real? Fake volume detector for Solana pools"
+export const alt = "Washline — Is that volume real?"
 export const size = OG_SIZE
 export const contentType = "image/png"
 
