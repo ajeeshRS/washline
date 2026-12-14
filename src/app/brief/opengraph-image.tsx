@@ -2,10 +2,9 @@ import { ImageResponse } from "next/og"
 
 import { readBrief } from "@/lib/analyze"
 import { OG_SIZE, OgFrame, ogFonts } from "@/lib/og"
-import { washIndex } from "@/lib/score"
 import { VERDICT_HEX } from "@/lib/verdict"
 
-export const alt = "Most washed Solana pools today"
+export const alt = "Solana pool Reality Scores"
 export const size = OG_SIZE
 export const contentType = "image/png"
 
@@ -23,7 +22,7 @@ export default async function Image() {
       <OgFrame right="Daily brief" footer={date ? `${date} · ${brief?.stats.analysed} pools checked` : "Solana"}>
         <div style={{ display: "flex", gap: 56, marginTop: 44, flex: 1 }}>
           <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
-            <div style={{ display: "flex", fontSize: 64, fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1 }}>Most washed</div>
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1 }}>Solana pool</div>
             <div
               style={{
                 display: "flex",
@@ -33,11 +32,11 @@ export default async function Image() {
                 lineHeight: 1.05,
               }}
             >
-              pools today.
+              Reality Scores
             </div>
             {brief ? (
               <div style={{ display: "flex", marginTop: 28, fontSize: 24, fontWeight: 500, color: "rgba(255,255,255,0.6)", letterSpacing: "-0.02em" }}>
-                {brief.stats.likelyWash} of {brief.stats.analysed} trending pools look wash-traded.
+                {brief.stats.likelyWash} of {brief.stats.analysed} ranked pools scored below 40.
               </div>
             ) : null}
           </div>
@@ -62,7 +61,7 @@ export default async function Image() {
                   {report.pool.name.length > 18 ? `${report.pool.name.slice(0, 17)}…` : report.pool.name}
                 </span>
                 <span style={{ display: "flex", alignItems: "baseline", fontSize: 30, fontWeight: 500, letterSpacing: "-0.05em" }}>
-                  {washIndex(report.score)}%
+                  {report.score}
                   <span
                     style={{
                       fontWeight: 500,
@@ -71,7 +70,7 @@ export default async function Image() {
                       color: VERDICT_HEX[report.verdict],
                     }}
                   >
-                    wash
+                    /100
                   </span>
                 </span>
               </div>

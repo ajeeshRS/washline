@@ -1,16 +1,17 @@
 import { Activity, Gauge, ShieldX, type LucideIcon } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Suspense } from "react"
 
 import { BriefList, BriefListSkeleton } from "@/components/brief/brief-list"
 import { FocusIn, Stagger, StaggerItem } from "@/components/motion/focus-in"
 import { SharePanel } from "@/components/report/share-panel"
 import { readBrief } from "@/lib/analyze"
-import { longDate, timeUtc, usd } from "@/lib/format"
+import { longDate, percent, timeUtc, usd } from "@/lib/format"
 
 export const metadata: Metadata = {
-  title: "Most washed pools today",
-  description: "The daily brief of Solana pools whose volume looks most wash-traded, ranked by Reality Score.",
+  title: "Solana volume risk brief",
+  description: "Compare Solana pools by Reality Score and the share of sampled volume linked to flagged wallets.",
 }
 
 export default function BriefPage() {
@@ -26,10 +27,9 @@ export default function BriefPage() {
               </h1>
             </StaggerItem>
             <StaggerItem className="max-w-[440px]">
-              <p className="type-body text-ink-2">
-                Every hour we screen new and trending pools on CoinGecko, then check the wallets behind unusual trades.
-                The lowest Reality Scores appear first.
-              </p>
+              <Suspense fallback={<p className="type-body text-ink-2">Checking recent swaps across Solana pools…</p>}>
+                <BriefInsight />
+              </Suspense>
             </StaggerItem>
           </Stagger>
           <Suspense fallback={<div className="glass hidden aspect-[1200/630] animate-pulse rounded-xl lg:block" />}>
@@ -57,6 +57,30 @@ function Tile({ Icon, label, value }: { Icon: LucideIcon; label: string; value: 
   )
 }
 
+async function BriefInsight() {
+  const brief = await readBrief()
+  const lead = brief?.entries[0]?.report
+  if (!lead) return null
+  const { pool, sample, washShare, score } = lead
+  return (
+    <div className="space-y-4">
+      <p className="type-lead">
+        {pool.name} scored {score}/100. <span className="text-ink-2">
+          Excluding flagged wallets leaves {percent(1 - washShare, 1)} of the {usd(sample.volumeUsd)} traded
+          across {sample.trades} sampled swaps.
+        </span>
+      </p>
+      <Link href={`/pool/${pool.address}#inspect`} className="inline-block text-sm underline underline-offset-4">
+        Inspect the trades →
+      </Link>
+      <p className="type-caption text-ink-2">
+        <a className="hover:underline" href="https://www.coingecko.com/en/api">Powered by CoinGecko API</a>
+        {" · "}Pool reports can refresh before this brief.
+      </p>
+    </div>
+  )
+}
+
 async function BriefShare() {
   const brief = await readBrief()
   if (!brief || brief.entries.length === 0) return null
@@ -65,7 +89,7 @@ async function BriefShare() {
       <SharePanel
         path="/brief"
         imagePath="/brief/opengraph-image"
-        shareText={`Today's most washed Solana pools: ${brief.stats.likelyWash} of ${brief.stats.analysed} trending pools look like wash trading. Ranked by Wash or Real?`}
+        shareText={`Solana volume brief · ${brief.stats.likelyWash} of ${brief.stats.analysed} shortlisted pools scored below 40/100. Explore the wallet patterns behind each score.`}
         fileName={`wash-or-real-brief-${brief.date}.png`}
       />
     </FocusIn>
@@ -88,24 +112,28 @@ async function BriefBody() {
     <>
       <Stagger className="grid grid-cols-2 gap-y-7 lg:grid-cols-4" delay={0.25}>
         <StaggerItem>
-          <Tile Icon={Activity} label="Pools checked" value={`${stats.analysed}`} />
+          <Tile Icon={Activity} label="Pools ranked" value={`${stats.analysed}`} />
         </StaggerItem>
         <StaggerItem>
-          <Tile Icon={ShieldX} label="Likely wash" value={`${stats.likelyWash}`} />
+          <Tile Icon={ShieldX} label="Below 40/100" value={`${stats.likelyWash}`} />
         </StaggerItem>
         <StaggerItem>
           <Tile Icon={Gauge} label="Median score" value={`${stats.medianScore}`} />
         </StaggerItem>
         <StaggerItem>
-          <Tile Icon={Activity} label="Flagged volume" value={usd(stats.washVolumeUsd)} />
+          <Tile Icon={Activity} label="Sampled volume" value={usd(stats.sampleVolumeUsd)} />
         </StaggerItem>
       </Stagger>
 
       <FocusIn delay={0.3} className="border-t border-edge pt-6">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:px-3">
           <h2 className="type-subtitle">{longDate(brief.date)}</h2>
-          <span className="type-micro text-ink-3">Updated {timeUtc(brief.generatedAt)}</span>
+          <span className="type-micro text-ink-3">{brief.candidates} pools screened · Updated {timeUtc(brief.generatedAt)}</span>
         </div>
+        <p className="type-body mb-5 text-ink-2 sm:px-3">
+          We screen new and trending pools, then rank a shortlist by Reality Score, lowest first. Flagged share covers up to 300 recent trades per pool.
+          {" "}<a className="underline underline-offset-2" href="https://www.coingecko.com/en/api">Powered by CoinGecko API</a>
+        </p>
         <BriefList entries={brief.entries} />
       </FocusIn>
     </>

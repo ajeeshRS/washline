@@ -1,5 +1,5 @@
 /**
- * Reality Score: how much of a pool's volume looks like real, independent demand.
+ * Reality Score: a heuristic index of Solana pool trading patterns.
  *
  * Pure functions only: everything here takes already-fetched data, so it can be
  * unit tested and reused by the API route, the page and the share card.
@@ -38,6 +38,8 @@ export interface TapePoint {
   t: number
   usd: number
   side: "buy" | "sell"
+  tx: string
+  flags: WalletFlag[]
   flagged: boolean
   wallet: string
 }
@@ -99,8 +101,22 @@ const WEIGHTS: Record<SignalId, number> = {
 
 export const VERDICT_THRESHOLDS = { real: 65, suspicious: 40 } as const
 
-/** The share-card headline: "this pool is N% wash" is the complement of the Reality Score. */
-export const washIndex = (score: number) => 100 - score
+/** Remove whole wallets once, even when several pattern flags overlap. */
+export function filterSample(points: TapePoint[], excluded: WalletFlag[]) {
+  const remaining = excluded.length ? points.filter((p) => !p.flags.some((flag) => excluded.includes(flag))) : points
+  return {
+    points: remaining,
+    wallets: new Set(remaining.map((p) => p.wallet)).size,
+    volumeUsd: remaining.reduce((sum, p) => sum + p.usd, 0),
+  }
+}
+
+export function medianScore(scores: number[]) {
+  if (!scores.length) return null
+  const sorted = [...scores].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
 
 export function verdictFor(score: number): Exclude<Verdict, "insufficient"> {
   if (score >= VERDICT_THRESHOLDS.real) return "real"
@@ -136,7 +152,7 @@ function aggregateWallets(trades: Trade[]): WalletAgg[] {
 function repeatedSizeShare(trades: Trade[]): number {
   if (trades.length < 2) return 0
   const counts = new Map<string, number>()
-  for (const t of trades) counts.set(sig3(t.quoteAmount), (counts.get(sig3(t.quoteAmount)) ?? 0) + 1)
+  for (const t of trades) if (t.quoteAmount > 0) counts.set(sig3(t.quoteAmount), (counts.get(sig3(t.quoteAmount)) ?? 0) + 1)
   let repeated = 0
   for (const c of counts.values()) if (c > 1) repeated += c
   return repeated / trades.length
@@ -149,7 +165,7 @@ function flagsFor(w: WalletAgg): WalletFlag[] {
   if (w.buyUsd > 0 && w.sellUsd > 0 && gross > 0 && Math.abs(w.buyUsd - w.sellUsd) / gross <= 0.35) {
     flags.push("roundtrip")
   }
-  // A bot firing the same ticket size again and again.
+  // Recurring ticket sizes can also come from legitimate automated trading.
   if (w.trades.length >= 4 && repeatedSizeShare(w.trades) >= 0.5) flags.push("fixed-size")
   if (w.trades.some((t) => t.anomalous)) flags.push("anomalous")
   return flags
@@ -158,31 +174,34 @@ function flagsFor(w: WalletAgg): WalletFlag[] {
 // ---------- main ----------
 
 export function computeReport(pool: Pool, trades: Trade[], holders: Holders, now = Date.now()): Report {
+  // Missing wallet identities must never collapse into one apparent high-volume trader.
+  trades = trades.filter((t) => t.wallet && Number.isFinite(t.usd) && t.usd > 0 && Number.isFinite(t.t))
+    .sort((a, b) => a.t - b.t)
   const wallets = aggregateWallets(trades)
   const sampleVolume = trades.reduce((s, t) => s + t.usd, 0)
   const flagged = new Map(wallets.map((w) => [w.address, flagsFor(w)]))
   const isFlagged = (addr: string) => (flagged.get(addr)?.length ?? 0) > 0
 
   const flaggedVolume = wallets.filter((w) => isFlagged(w.address)).reduce((s, w) => s + w.buyUsd + w.sellUsd, 0)
-  const washShare = sampleVolume > 0 ? flaggedVolume / sampleVolume : 0
+  const washShare = sampleVolume > 0 ? Math.min(1, flaggedVolume / sampleVolume) : 0
 
   const tx = pool.tx24h
   const txCount = tx.buys + tx.sells
   const signals: Signal[] = []
 
-  // 1. Unique buyers vs sellers: how many trades each wallet makes.
-  if (txCount >= 10 && tx.uniqueTraders > 0) {
+  // 1. Trades per wallet: how many trades each wallet makes.
+  if (txCount >= 10 && tx.uniqueTraders !== null && tx.uniqueTraders > 0) {
     const perWallet = txCount / tx.uniqueTraders
     signals.push({
       id: "diversity",
-      label: "Unique buyers vs sellers",
+      label: "Trades per wallet",
       score: logScale(perWallet, 2.5, 25),
       weight: WEIGHTS.diversity,
       value: `${perWallet.toFixed(1)} trades / wallet`,
       detail: `${int(tx.uniqueTraders)} wallets made ${int(txCount)} trades in 24h (${int(tx.buyers)} buyers, ${int(tx.sellers)} sellers).`,
     })
   } else {
-    signals.push(missing("diversity", "Unique buyers vs sellers", "Fewer than 10 trades in the last 24h."))
+    signals.push(missing("diversity", "Trades per wallet", "Too few trades or no unique trader count."))
   }
 
   // 2. Round-trip wallets: volume from wallets that buy and sell back the same amount.
@@ -260,7 +279,7 @@ export function computeReport(pool: Pool, trades: Trade[], holders: Holders, now
   if (trades.length >= 15 && txCount > 0) {
     const avg = pool.volume24h / txCount
     const sizes = new Map<string, number>()
-    for (const t of trades) sizes.set(sig3(t.quoteAmount), (sizes.get(sig3(t.quoteAmount)) ?? 0) + 1)
+    for (const t of trades) if (t.quoteAmount > 0) sizes.set(sig3(t.quoteAmount), (sizes.get(sig3(t.quoteAmount)) ?? 0) + 1)
     let repeated = 0
     for (const c of sizes.values()) if (c >= 3) repeated += c
     const repeatShare = repeated / trades.length
@@ -271,7 +290,7 @@ export function computeReport(pool: Pool, trades: Trade[], holders: Holders, now
       score: linScale(repeatShare, 0.1, 0.5) * 0.6 + linScale(dustShare, 0.1, 0.6) * 0.4,
       weight: WEIGHTS.size,
       value: `${compactUsd(avg)} avg trade`,
-      detail: `${pct(repeatShare)} of recent trades reuse an identical size and ${pct(dustShare)} are under $2.`,
+      detail: `${pct(repeatShare)} of recent trades share a rounded size with at least two other trades and ${pct(dustShare)} are under $2.`,
     })
   } else {
     signals.push(missing("size", "Average trade size", "Not enough recent trades to measure."))
@@ -297,7 +316,7 @@ export function computeReport(pool: Pool, trades: Trade[], holders: Holders, now
 
   const insufficient = txCount < 25 || trades.length < 15 || pool.volume24h < 1000 || scored.length < 3
   const verdict: Verdict = insufficient ? "insufficient" : verdictFor(score)
-  const confidence = trades.length >= 200 && txCount >= 500 ? "high" : trades.length >= 60 ? "medium" : "low"
+  const confidence = insufficient ? "low" : trades.length >= 200 && txCount >= 500 ? "high" : trades.length >= 60 ? "medium" : "low"
 
   const walletRows: WalletRow[] = wallets
     .map((w) => ({
@@ -321,7 +340,11 @@ export function computeReport(pool: Pool, trades: Trade[], holders: Holders, now
     signals,
     findings: findings(signals, washShare, verdict),
     wallets: walletRows,
-    tape: trades.map((t) => ({ t: t.t, usd: t.usd, side: t.side, flagged: isFlagged(t.wallet), wallet: t.wallet })),
+    tape: trades.map(({ t, usd, side, wallet, tx }) => ({
+      t, usd, side, wallet, tx,
+      flagged: isFlagged(wallet),
+      flags: flagged.get(wallet) ?? [],
+    })),
     sample: {
       trades: trades.length,
       wallets: wallets.length,
@@ -357,13 +380,13 @@ function missing(id: SignalId, label: string, detail: string): Signal {
 function findings(signals: Signal[], washShare: number, verdict: Verdict): string[] {
   if (verdict === "insufficient") return ["Too little trading to call it either way. Check back once the pool has more activity."]
   const out: string[] = []
-  if (washShare >= 0.2) out.push(`${pct(washShare)} of recent volume came from wallets that round-trip or repeat fixed-size trades.`)
+  if (washShare >= 0.2) out.push(`${pct(washShare)} of sampled volume came from wallets with at least one flag.`)
   const weakest = signals
     .filter((s) => s.score !== null && s.score < 50)
     .sort((a, b) => (a.score ?? 0) - (b.score ?? 0))
     .slice(0, 2)
   for (const s of weakest) out.push(s.detail)
-  if (out.length === 0) out.push("Trading is spread across many independent wallets with varied trade sizes.")
+  if (out.length === 0) out.push("All available signals scored at least 50. Wallets can share an owner.")
   return out.slice(0, 3)
 }
 
@@ -372,7 +395,7 @@ export function quickScore(pool: Pool): number {
   const tx = pool.tx24h
   const txCount = tx.buys + tx.sells
   const parts: number[] = []
-  if (txCount >= 10 && tx.uniqueTraders > 0) parts.push(logScale(txCount / tx.uniqueTraders, 2.5, 25))
+  if (txCount >= 10 && tx.uniqueTraders !== null && tx.uniqueTraders > 0) parts.push(logScale(txCount / tx.uniqueTraders, 2.5, 25))
   if (pool.liquidityUsd && pool.volume24h > 0) parts.push(logScale(pool.volume24h / pool.liquidityUsd, 3, 50))
   return parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 100
 }

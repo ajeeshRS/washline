@@ -12,7 +12,6 @@ import { buttonVariants } from "@/components/ui/button"
 import { analyzePool } from "@/lib/analyze"
 import { GeckoError } from "@/lib/gecko"
 import { resolvePoolAddress } from "@/lib/onchain"
-import { washIndex } from "@/lib/score"
 import { VERDICT_META } from "@/lib/verdict"
 
 export async function generateMetadata({ params }: PageProps<"/pool/[address]">): Promise<Metadata> {
@@ -23,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/pool/[address]">)
   const title =
     report.verdict === "insufficient"
       ? `${report.pool.name}: too early to call`
-      : `${report.pool.name} is ${washIndex(report.score)}% wash`
+      : `${report.pool.name} · Reality Score ${report.score}/100`
   return {
     title,
     description: `Reality Score ${report.score}/100 (${verdict}) for the ${report.pool.name} pool on ${report.pool.dex}, from on-chain trades, wallets and holders.`,
@@ -88,7 +87,7 @@ function ReportProblem({ Icon, title, body }: { Icon: typeof SearchX; title: str
       <p className="type-lead text-ink-2">{body}</p>
       <CheckForm className="mt-2 text-left" />
       <Link href="/brief" className={buttonVariants({ variant: "ghost" })}>
-        See today&apos;s most washed pools
+        See the daily brief
       </Link>
     </FocusIn>
   )

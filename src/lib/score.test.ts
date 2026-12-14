@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { Holders, Pool, Trade } from "@/lib/onchain"
-import { combine, computeReport, linScale, logScale, verdictFor } from "@/lib/score"
+import { combine, computeReport, filterSample, linScale, logScale, medianScore, verdictFor } from "@/lib/score"
 
 const NOW = Date.parse("2026-12-12T12:00:00Z")
 
@@ -115,5 +115,40 @@ describe("computeReport", () => {
     const h = report.signals.find((s) => s.id === "holders")
     expect(h?.value).toContain("/ holder")
     expect(h?.score).toBe(100)
+  })
+})
+
+describe("volume evidence", () => {
+  it("counts a wallet once across overlapping flags, without projecting to 24h", () => {
+    const trades = [...washTrades(), { ...organicTrades()[0], wallet: "other", usd: 125 }]
+    const report = computeReport(pool({ volume24h: 12_000_000 }), trades, holders, NOW)
+    expect(report.sample.volumeUsd).toBe(75_125)
+    expect(report.washShare).toBeCloseTo(75_000 / 75_125)
+    expect(filterSample(report.tape, ["fixed-size", "roundtrip"])).toMatchObject({ volumeUsd: 125, wallets: 1 })
+    expect(filterSample(report.tape, []).points).toHaveLength(301)
+  })
+
+  it("propagates anomaly flags to the wallet while retaining transaction evidence", () => {
+    const trades = organicTrades().slice(0, 40)
+    trades[0].anomalous = true
+    trades[1].wallet = trades[0].wallet
+    const report = computeReport(pool(), trades, holders, NOW)
+    expect(report.tape[1]).toMatchObject({ flagged: true, flags: ["anomalous"], tx: "tx1" })
+    expect(filterSample(report.tape, ["anomalous"]).points).toHaveLength(38)
+  })
+
+  it("skips missing wallet data and never infers unique traders from buyers and sellers", () => {
+    const trades = organicTrades().slice(0, 15)
+    trades[0].wallet = ""
+    const report = computeReport(pool({ tx24h: { ...pool().tx24h, uniqueTraders: null } }), trades, holders, NOW)
+    expect(report.sample.trades).toBe(14)
+    expect(report.verdict).toBe("insufficient")
+    expect(report.signals.find((s) => s.id === "diversity")?.score).toBeNull()
+  })
+
+  it("handles even, odd and empty shortlists", () => {
+    expect(medianScore([90, 7, 15, 40])).toBe(27.5)
+    expect(medianScore([90, 7, 15])).toBe(15)
+    expect(medianScore([])).toBeNull()
   })
 })

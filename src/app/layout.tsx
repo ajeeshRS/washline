@@ -27,11 +27,11 @@ const fragmentMono = Fragment_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: {
-    default: "Wash or Real? — fake volume detector for Solana pools",
+    default: "Wash or Real? — Solana pool volume analysis",
     template: "%s · Wash or Real?",
   },
   description:
-    "Instantly check whether a new Solana pool's volume is real or mostly wash-traded. Reality Score, wallet-level evidence and a clear verdict, powered by CoinGecko on-chain data.",
+    "Explore Solana trading volume, filter unusual wallet patterns and verify individual swaps with CoinGecko on-chain data.",
   openGraph: { siteName: "Wash or Real?", type: "website" },
   twitter: { card: "summary_large_image" },
 }

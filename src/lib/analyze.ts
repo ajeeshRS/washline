@@ -5,7 +5,7 @@ import { connection } from "next/server"
 
 import { apiSource } from "@/lib/gecko"
 import { getHolders, getPool, getTrades, listPools, type Pool } from "@/lib/onchain"
-import { computeReport, quickScore, type Report } from "@/lib/score"
+import { computeReport, medianScore, quickScore, type Report } from "@/lib/score"
 
 /** Full Reality Score report for one pool, or null if the pool does not exist. */
 export async function analyzePool(address: string): Promise<Report | null> {
@@ -33,8 +33,8 @@ export interface Brief {
   stats: {
     analysed: number
     likelyWash: number
-    medianScore: number
-    washVolumeUsd: number
+    medianScore: number | null
+    sampleVolumeUsd: number
   }
 }
 
@@ -51,6 +51,7 @@ export async function getBrief(): Promise<Brief> {
   cacheTag("brief")
 
   const feeds = await Promise.allSettled([listPools("trending-1h"), listPools("trending-24h"), listPools("new")])
+  if (feeds.every((f) => f.status === "rejected")) throw new Error("Pool feeds unavailable")
   const seen = new Map<string, Pool>()
   for (const f of feeds) if (f.status === "fulfilled") for (const p of f.value) seen.set(p.address, p)
 
@@ -74,9 +75,6 @@ export async function getBrief(): Promise<Brief> {
     .filter((r) => r.verdict !== "insufficient")
     .sort((a, b) => a.score - b.score || b.washShare - a.washShare)
 
-  const scores = reports.map((r) => r.score).sort((a, b) => a - b)
-  const median = scores.length ? scores[Math.floor((scores.length - 1) / 2)] : 0
-
   return {
     date: new Date(now).toISOString().slice(0, 10),
     generatedAt: new Date(now).toISOString(),
@@ -85,8 +83,8 @@ export async function getBrief(): Promise<Brief> {
     stats: {
       analysed: reports.length,
       likelyWash: reports.filter((r) => r.verdict === "wash").length,
-      medianScore: median,
-      washVolumeUsd: reports.reduce((s, r) => s + r.washShare * r.pool.volume24h, 0),
+      medianScore: medianScore(reports.map((r) => r.score)),
+      sampleVolumeUsd: reports.reduce((s, r) => s + r.sample.volumeUsd, 0),
     },
   }
 }

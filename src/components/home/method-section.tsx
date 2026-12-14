@@ -7,7 +7,7 @@ import { VERDICT_THRESHOLDS } from "@/lib/score"
 const SIGNALS: Array<{ Icon: LucideIcon; title: string; body: string; real: string; wash: string }> = [
   {
     Icon: Users,
-    title: "Unique buyers vs sellers",
+    title: "Trades per wallet",
     body: "How many trades each wallet makes in 24h.",
     real: "2–3 trades per wallet",
     wash: "25+ trades per wallet",
@@ -50,14 +50,14 @@ const SIGNALS: Array<{ Icon: LucideIcon; title: string; body: string; real: stri
 ]
 
 const BANDS = [
-  { verdict: "wash" as const, label: "Likely Wash", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "text-critical border-critical" },
+  { verdict: "wash" as const, label: "High risk", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "text-critical border-critical" },
   {
     verdict: "suspicious" as const,
-    label: "Suspicious",
+    label: "Elevated risk",
     range: `${VERDICT_THRESHOLDS.suspicious}–${VERDICT_THRESHOLDS.real - 1}`,
     className: "text-warning border-warning",
   },
-  { verdict: "real" as const, label: "Real", range: `${VERDICT_THRESHOLDS.real}–100`, className: "text-good border-good" },
+  { verdict: "real" as const, label: "Lower risk", range: `${VERDICT_THRESHOLDS.real}–100`, className: "text-good border-good" },
 ]
 
 export function MethodSection() {
@@ -67,8 +67,8 @@ export function MethodSection() {
         <FocusIn inView className="grid gap-6 md:grid-cols-2">
           <h2 className="type-display-m">How the Reality Score works</h2>
           <p className="type-lead text-ink-2">
-            We compare 24 hours of pool activity with the last 300 trades and holder data from CoinGecko.
-            Each signal scores 0–100. The two weakest signals carry extra weight.
+            We compare 24 hours of pool activity with up to 300 recent trades and holder data from CoinGecko.
+            Higher scores indicate fewer warning signs. The two weakest signals carry extra weight. A score cannot establish intent.
           </p>
         </FocusIn>
 
@@ -84,11 +84,11 @@ export function MethodSection() {
               </div>
               <dl className="mt-auto space-y-2 pt-3 text-xs">
                 <div className="flex justify-between gap-4">
-                  <dt className="type-micro text-ink-3">Real</dt>
+                  <dt className="type-micro text-ink-3">Lower risk</dt>
                   <dd className="text-right">{real}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="type-micro text-ink-3">Wash</dt>
+                  <dt className="type-micro text-ink-3">Higher risk</dt>
                   <dd className="text-right">{wash}</dd>
                 </div>
               </dl>

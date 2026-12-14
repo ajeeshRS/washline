@@ -23,8 +23,8 @@ import { VolumeSplit } from "@/components/report/volume-split"
 import { WalletTable } from "@/components/report/wallet-table"
 import { TokenAvatar } from "@/components/token-avatar"
 import { VerdictBadge } from "@/components/verdict-badge"
-import { age, compact, count, shortAddress, timeUtc, usd } from "@/lib/format"
-import { washIndex, type Report } from "@/lib/score"
+import { age, compact, count, percent, shortAddress, timeUtc, usd } from "@/lib/format"
+import type { Report } from "@/lib/score"
 import { cn } from "@/lib/utils"
 import { VERDICT_META } from "@/lib/verdict"
 
@@ -66,9 +66,10 @@ export function ReportView({ report }: { report: Report }) {
   const insufficient = verdict === "insufficient"
   const txCount = pool.tx24h.buys + pool.tx24h.sells
   const path = `/pool/${pool.address}`
+  const remaining = percent(1 - report.washShare, 1)
   const shareText = insufficient
     ? `${pool.name} on Solana is too early to call. Checked with Wash or Real?`
-    : `${pool.name} on Solana is ${washIndex(score)}% wash (Reality Score ${score}/100, ${meta.label}). Checked with Wash or Real?`
+    : `${pool.name} · Reality Score ${score}/100. Excluding flagged wallets leaves ${remaining} of volume in a ${report.sample.trades}-swap sample. Inspect the trades on Wash or Real?`
 
   return (
     <div className="flex flex-col gap-5">
@@ -105,23 +106,19 @@ export function ReportView({ report }: { report: Report }) {
         </Link>
       </FocusIn>
 
+      <div className="type-caption flex flex-wrap justify-between gap-2 text-ink-2">
+        <a className="hover:underline" href="https://www.coingecko.com/en/api">Powered by CoinGecko API</a>
+        <span>Checked {timeUtc(report.computedAt)} · Sample depth: {report.confidence}</span>
+      </div>
       {/* Verdict hero */}
       <div className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <FocusIn delay={0.05} className="border-t border-edge py-8">
           <div className="relative grid items-center gap-8 sm:grid-cols-[minmax(160px,38%)_1fr]">
-            <ScoreGauge score={score} verdict={verdict} />
+            {insufficient ? <p className="type-title">More data needed</p> : <ScoreGauge score={score} verdict={verdict} />}
             <div className="flex flex-col gap-5">
               <VerdictBadge verdict={verdict} size="lg" />
-              <p className="type-display-m">
-                {insufficient ? (
-                  <>
-                    Too early <span className="text-fog">to call.</span>
-                  </>
-                ) : (
-                  <>
-                    {washIndex(score)}% <span className={meta.text}>wash.</span>
-                  </>
-                )}
+              <p className="type-caption text-ink-2">
+                Higher scores mean fewer warning signs. A flag can also reflect arbitrage or market making.
               </p>
               <ul className="flex flex-col gap-2.5">
                 {report.findings.map((f) => (
@@ -168,12 +165,21 @@ export function ReportView({ report }: { report: Report }) {
           </Stagger>
           <div className="mt-auto flex flex-col gap-3 border-t border-edge pt-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-medium tracking-[-0.03em]">Volume from flagged wallets</h2>
-              <span className="type-micro text-ink-3">Last {report.sample.trades} trades</span>
+              <h2 className="text-[15px] font-medium tracking-[-0.03em]">Sampled volume</h2>
+              <span className="type-micro text-ink-3">{report.sample.trades} trades · {report.sample.wallets} wallets</span>
             </div>
-            <VolumeSplit washShare={report.washShare} volume24h={pool.volume24h} />
+            <VolumeSplit washShare={report.washShare} volumeUsd={report.sample.volumeUsd} />
+            {report.sample.volumeUsd > 0 && (
+              <a href="#inspect" className="text-sm underline underline-offset-4">Filter the trade sample ↓</a>
+            )}
           </div>
         </FocusIn>
+      </div>
+
+      <div id="inspect" className="scroll-mt-20">
+        <Section eyebrow="Trade tape" title="What remains if you exclude flagged wallets?" Icon={ChartScatter} aside={<TapeLegend />}>
+          <TradeTape points={report.tape} />
+        </Section>
       </div>
 
       {/* Evidence */}
@@ -183,19 +189,7 @@ export function ReportView({ report }: { report: Report }) {
         </Section>
 
         <div className="flex flex-col gap-5">
-          <Section
-            eyebrow="Trade tape"
-            title="Every recent trade, by size"
-            Icon={ChartScatter}
-            aside={<TapeLegend />}
-          >
-            <TradeTape points={report.tape} />
-            <p className="type-caption mt-3 text-ink-3">
-              Flat horizontal bands are bots firing the same ticket size. Filled dots belong to wallets that round-trip or repeat
-              fixed sizes.
-            </p>
-          </Section>
-          <Section eyebrow="Share" title="Post the verdict" Icon={Share2}>
+          <Section eyebrow="Share" title="Share the report" Icon={Share2}>
             <SharePanel
               path={path}
               imagePath={`${path}/opengraph-image`}
@@ -208,7 +202,7 @@ export function ReportView({ report }: { report: Report }) {
 
       <Section
         eyebrow="Wallet ledger"
-        title="Who is behind the volume"
+        title="Largest wallets in the full sample"
         Icon={Wallet}
         aside={<span className="type-micro text-ink-3">Top {report.wallets.length} of {report.sample.wallets} wallets</span>}
       >
@@ -218,7 +212,7 @@ export function ReportView({ report }: { report: Report }) {
       <FocusIn inView>
         <p className="type-caption px-2 text-center text-ink-3">
           Computed {timeUtc(report.computedAt)} from 24h pool stats and the last {report.sample.trades} trades via the CoinGecko
-          on-chain API. Confidence: {report.confidence}. Heuristics flag patterns, not intent.
+          on-chain API. Sample depth: {report.confidence}. Trading patterns cannot establish intent.
         </p>
       </FocusIn>
     </div>

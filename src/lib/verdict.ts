@@ -5,24 +5,24 @@ export const VERDICT_META: Record<
   { label: string; short: string; color: string; text: string; soft: string; ring: string }
 > = {
   real: {
-    label: "Real",
-    short: "Real",
+    label: "Lower risk",
+    short: "Lower risk",
     color: "var(--color-good)",
     text: "text-good",
     soft: "bg-good/12",
     ring: "border-good/30",
   },
   suspicious: {
-    label: "Suspicious",
-    short: "Suspicious",
+    label: "Elevated risk",
+    short: "Elevated risk",
     color: "var(--color-warning)",
     text: "text-warning",
     soft: "bg-warning/12",
     ring: "border-warning/30",
   },
   wash: {
-    label: "Likely Wash",
-    short: "Wash",
+    label: "High risk",
+    short: "High risk",
     color: "var(--color-critical)",
     text: "text-critical",
     soft: "bg-critical/12",

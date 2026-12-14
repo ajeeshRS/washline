@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og"
 
 import { analyzePool } from "@/lib/analyze"
-import { count, usd } from "@/lib/format"
+import { count, percent, usd } from "@/lib/format"
 import { OG_SIZE, OgFrame, OgStat, ogFonts } from "@/lib/og"
-import { washIndex } from "@/lib/score"
 import { VERDICT_HEX, VERDICT_META } from "@/lib/verdict"
 
 export const alt = "Wash or Real? share card"
@@ -29,8 +28,6 @@ export default async function Image({ params }: { params: Promise<{ address: str
 
   const { pool, verdict, score } = report
   const color = VERDICT_HEX[verdict]
-  const tradesPerWallet =
-    pool.tx24h.uniqueTraders > 0 ? ((pool.tx24h.buys + pool.tx24h.sells) / pool.tx24h.uniqueTraders).toFixed(1) : "—"
   const insufficient = verdict === "insufficient"
   const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
     new Date(report.computedAt),
@@ -41,10 +38,10 @@ export default async function Image({ params }: { params: Promise<{ address: str
       <OgFrame right={`Solana · ${pool.dex}`} footer={`${pool.address.slice(0, 6)}…${pool.address.slice(-6)} · ${date}`}>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 36 }}>
           <div style={{ display: "flex", fontSize: 40, fontWeight: 500, letterSpacing: "-0.04em", color: "rgba(255,255,255,0.6)" }}>
-            {pool.name} is
+            {pool.name} · Reality Score
           </div>
           {insufficient ? (
-            <div style={{ display: "flex", alignItems: "baseline", fontSize: 136, fontWeight: 500, letterSpacing: "-0.06em", lineHeight: 1 }}>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 106, fontWeight: 500, letterSpacing: "-0.06em", lineHeight: 1 }}>
               too early
               <span style={{ fontWeight: 500, color, marginLeft: 24, letterSpacing: "-0.02em" }}>
                 to call
@@ -52,7 +49,7 @@ export default async function Image({ params }: { params: Promise<{ address: str
             </div>
           ) : (
             <div style={{ display: "flex", alignItems: "baseline", fontSize: 176, fontWeight: 500, letterSpacing: "-0.06em", lineHeight: 1 }}>
-              {washIndex(score)}%
+              {score}
               <span
                 style={{
                   fontWeight: 500,
@@ -61,7 +58,7 @@ export default async function Image({ params }: { params: Promise<{ address: str
                   letterSpacing: "-0.02em",
                 }}
               >
-                wash
+                /100
               </span>
             </div>
           )}
@@ -88,13 +85,13 @@ export default async function Image({ params }: { params: Promise<{ address: str
             {VERDICT_META[verdict].label}
           </div>
           <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: "rgba(255,255,255,0.6)", letterSpacing: "-0.02em" }}>
-            Reality Score&nbsp;<span style={{ color: "#fff", fontWeight: 500 }}>{score}</span>/100
+            {report.sample.trades} sampled trades · {report.sample.wallets} wallets
           </div>
         </div>
 
         <div style={{ display: "flex", gap: 64, marginTop: "auto", marginBottom: 34, paddingTop: 26, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
           <OgStat label="24h volume" value={usd(pool.volume24h)} />
-          <OgStat label="Trades / wallet" value={tradesPerWallet} />
+          <OgStat label="Flagged in sample" value={report.sample.volumeUsd ? percent(report.washShare, 1) : "—"} />
           <OgStat label="Liquidity" value={usd(pool.liquidityUsd)} />
           <OgStat label="Holders" value={count(report.holders.count)} />
         </div>

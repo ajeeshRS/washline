@@ -5,8 +5,7 @@ import { Stagger, StaggerItem } from "@/components/motion/focus-in"
 import { TokenAvatar } from "@/components/token-avatar"
 import { VerdictBadge } from "@/components/verdict-badge"
 import type { BriefEntry } from "@/lib/analyze"
-import { age, usd } from "@/lib/format"
-import { washIndex } from "@/lib/score"
+import { age, percent, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { VERDICT_META } from "@/lib/verdict"
 
@@ -16,12 +15,11 @@ export function BriefList({ entries, inView = false }: { entries: BriefEntry[]; 
       {entries.map(({ rank, report }) => {
         const { pool, verdict, score } = report
         const meta = VERDICT_META[verdict]
-        const tradesPerWallet = pool.tx24h.uniqueTraders ? (pool.tx24h.buys + pool.tx24h.sells) / pool.tx24h.uniqueTraders : null
         return (
           <StaggerItem key={pool.address} y={12}>
             <Link
               href={`/pool/${pool.address}`}
-              className="group grid grid-cols-[28px_40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-edge py-4 transition-colors duration-200 hover:bg-glass-1 md:grid-cols-[36px_40px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_120px_24px] md:gap-x-5 sm:px-3"
+              className="group grid grid-cols-[28px_40px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-edge py-4 transition-colors duration-200 hover:bg-glass-1 md:grid-cols-[36px_40px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_120px_24px] md:gap-x-3 lg:gap-x-5 sm:px-3"
             >
               <span className="tabular font-mono text-[13px] text-ink-3">{String(rank).padStart(2, "0")}</span>
               <TokenAvatar symbol={pool.base.symbol} image={pool.base.image} />
@@ -30,19 +28,20 @@ export function BriefList({ entries, inView = false }: { entries: BriefEntry[]; 
                 <span className="truncate text-xs font-normal text-ink-3">
                   {pool.dex} · {age(pool.createdAt, report.computedAt)} old
                 </span>
+                <span className="type-caption text-ink-2 md:hidden">{percent(report.washShare, 1)} flagged</span>
               </span>
               <span className="hidden flex-col gap-0.5 md:flex">
                 <span className="type-micro whitespace-nowrap text-ink-3">24h volume</span>
                 <span className="tabular font-mono text-[13px]">{usd(pool.volume24h)}</span>
               </span>
               <span className="hidden flex-col gap-0.5 md:flex">
-                <span className="type-micro whitespace-nowrap text-ink-3">Trades / wallet</span>
-                <span className="tabular font-mono text-[13px]">{tradesPerWallet ? tradesPerWallet.toFixed(1) : "—"}</span>
+                <span className="type-micro whitespace-nowrap text-ink-3">Flagged in sample</span>
+                <span className="tabular font-mono text-[13px]">{percent(report.washShare, 1)}</span>
               </span>
               <span className="flex flex-col items-end gap-1.5 md:items-start">
                 <span className="flex items-baseline gap-1">
-                  <span className="tabular text-[22px] leading-none font-normal tracking-[-0.05em]">{washIndex(score)}%</span>
-                  <span className={cn("text-sm", meta.text)}>wash</span>
+                  <span className="tabular text-[22px] leading-none font-normal tracking-[-0.05em]">{score}</span>
+                  <span className={cn("text-sm", meta.text)}>/100</span>
                 </span>
                 <VerdictBadge verdict={verdict} size="sm" short />
               </span>

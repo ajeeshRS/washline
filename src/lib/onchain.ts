@@ -89,7 +89,7 @@ export interface TxCounts {
   sells: number
   buyers: number
   sellers: number
-  uniqueTraders: number
+  uniqueTraders: number | null
 }
 
 export interface Pool {
@@ -146,7 +146,7 @@ function txCounts(w?: TxWindow): TxCounts {
     sells,
     buyers,
     sellers,
-    uniqueTraders: w?.unique_traders ?? Math.max(buyers, sellers),
+    uniqueTraders: w?.unique_traders ?? null,
   }
 }
 
