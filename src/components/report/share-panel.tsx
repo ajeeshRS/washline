@@ -42,8 +42,8 @@ export function SharePanel({ path, imagePath, shareText, fileName }: SharePanelP
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="glass-bevel relative aspect-[1200/630] overflow-hidden rounded-lg p-1.5">
-        <div className="relative size-full overflow-hidden rounded-[14px] bg-raised">
+      <div className="relative aspect-[1200/630] overflow-hidden rounded-lg">
+        <div className="relative size-full overflow-hidden bg-raised">
           {/* The card is the same PNG X and Telegram unfurl. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -59,13 +59,13 @@ export function SharePanel({ path, imagePath, shareText, fileName }: SharePanelP
           {!loaded ? <div className="absolute inset-0 animate-pulse bg-glass-1" /> : null}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 max-sm:[&>*]:px-2 max-sm:[&>*]:text-xs max-sm:[&_svg]:hidden">
         <a href={intent} target="_blank" rel="noreferrer" className={cn(buttonVariants(), "group")}>
           <Share2 />
           Post on X
         </a>
         <Button variant="secondary" onClick={copy} aria-live="polite">
-          <span className="relative inline-flex size-4">
+          <span className="relative hidden size-4 sm:inline-flex">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={copied ? "done" : "copy"}

@@ -23,13 +23,12 @@ export default async function Image() {
       <OgFrame right="Daily brief" footer={date ? `${date} · ${brief?.stats.analysed} pools checked` : "Solana"}>
         <div style={{ display: "flex", gap: 56, marginTop: 44, flex: 1 }}>
           <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
-            <div style={{ display: "flex", fontSize: 76, fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 1 }}>Most washed</div>
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 500, letterSpacing: "-0.05em", lineHeight: 1 }}>Most washed</div>
             <div
               style={{
                 display: "flex",
-                fontFamily: "Instrument Serif",
-                fontStyle: "italic",
-                fontSize: 80,
+                fontSize: 64,
+                color: "#b2b2ae",
                 letterSpacing: "-0.02em",
                 lineHeight: 1.05,
               }}
@@ -51,25 +50,23 @@ export default async function Image() {
                   alignItems: "center",
                   gap: 18,
                   padding: "16px 22px",
-                  borderRadius: 24,
+                  borderRadius: 5,
                   background: "rgba(255,255,255,0.08)",
                   border: "1px solid rgba(255,255,255,0.1)",
                 }}
               >
-                <span style={{ fontFamily: "Fragment Mono", fontSize: 18, color: "rgba(255,255,255,0.4)" }}>
+                <span style={{ fontFamily: "Fragment Mono", fontSize: 18, color: "rgba(255,255,255,0.66)" }}>
                   {String(rank).padStart(2, "0")}
                 </span>
-                <span style={{ display: "flex", flex: 1, fontSize: 28, fontWeight: 700, letterSpacing: "-0.04em" }}>
+                <span style={{ display: "flex", flex: 1, fontSize: 24, fontWeight: 500, letterSpacing: "-0.04em" }}>
                   {report.pool.name.length > 18 ? `${report.pool.name.slice(0, 17)}…` : report.pool.name}
                 </span>
-                <span style={{ display: "flex", alignItems: "baseline", fontSize: 36, fontWeight: 700, letterSpacing: "-0.05em" }}>
+                <span style={{ display: "flex", alignItems: "baseline", fontSize: 30, fontWeight: 500, letterSpacing: "-0.05em" }}>
                   {washIndex(report.score)}%
                   <span
                     style={{
-                      fontFamily: "Instrument Serif",
-                      fontStyle: "italic",
-                      fontWeight: 400,
-                      fontSize: 30,
+                      fontWeight: 500,
+                      fontSize: 23,
                       marginLeft: 8,
                       color: VERDICT_HEX[report.verdict],
                     }}

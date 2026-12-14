@@ -18,7 +18,7 @@ export default async function Image({ params }: { params: Promise<{ address: str
     return new ImageResponse(
       (
         <OgFrame right="Solana" footer="washorreal">
-          <div style={{ display: "flex", flex: 1, alignItems: "center", fontSize: 72, fontWeight: 700, letterSpacing: "-0.05em" }}>
+          <div style={{ display: "flex", flex: 1, alignItems: "center", fontSize: 72, fontWeight: 500, letterSpacing: "-0.05em" }}>
             Pool not found
           </div>
         </OgFrame>
@@ -40,24 +40,22 @@ export default async function Image({ params }: { params: Promise<{ address: str
     (
       <OgFrame right={`Solana · ${pool.dex}`} footer={`${pool.address.slice(0, 6)}…${pool.address.slice(-6)} · ${date}`}>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 36 }}>
-          <div style={{ display: "flex", fontSize: 40, fontWeight: 700, letterSpacing: "-0.04em", color: "rgba(255,255,255,0.6)" }}>
+          <div style={{ display: "flex", fontSize: 40, fontWeight: 500, letterSpacing: "-0.04em", color: "rgba(255,255,255,0.6)" }}>
             {pool.name} is
           </div>
           {insufficient ? (
-            <div style={{ display: "flex", alignItems: "baseline", fontSize: 136, fontWeight: 700, letterSpacing: "-0.06em", lineHeight: 1 }}>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 136, fontWeight: 500, letterSpacing: "-0.06em", lineHeight: 1 }}>
               too early
-              <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontWeight: 400, color, marginLeft: 24, letterSpacing: "-0.02em" }}>
+              <span style={{ fontWeight: 500, color, marginLeft: 24, letterSpacing: "-0.02em" }}>
                 to call
               </span>
             </div>
           ) : (
-            <div style={{ display: "flex", alignItems: "baseline", fontSize: 176, fontWeight: 700, letterSpacing: "-0.06em", lineHeight: 1 }}>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 176, fontWeight: 500, letterSpacing: "-0.06em", lineHeight: 1 }}>
               {washIndex(score)}%
               <span
                 style={{
-                  fontFamily: "Instrument Serif",
-                  fontStyle: "italic",
-                  fontWeight: 400,
+                  fontWeight: 500,
                   color,
                   marginLeft: 28,
                   letterSpacing: "-0.02em",
@@ -77,12 +75,12 @@ export default async function Image({ params }: { params: Promise<{ address: str
               gap: 10,
               height: 48,
               padding: "0 22px",
-              borderRadius: 9999,
+              borderRadius: 5,
               border: `1px solid ${color}55`,
               background: `${color}22`,
               color,
               fontSize: 24,
-              fontWeight: 700,
+              fontWeight: 500,
               letterSpacing: "-0.02em",
             }}
           >
@@ -90,7 +88,7 @@ export default async function Image({ params }: { params: Promise<{ address: str
             {VERDICT_META[verdict].label}
           </div>
           <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: "rgba(255,255,255,0.6)", letterSpacing: "-0.02em" }}>
-            Reality Score&nbsp;<span style={{ color: "#fff", fontWeight: 700 }}>{score}</span>/100
+            Reality Score&nbsp;<span style={{ color: "#fff", fontWeight: 500 }}>{score}</span>/100
           </div>
         </div>
 
