@@ -10,9 +10,9 @@ export function Wordmark({ className }: { className?: string }) {
       aria-label="Wash or Real? home"
       className={cn("group/mark inline-flex items-center gap-2 rounded-pill outline-none", className)}
     >
-      <LogoMark className="size-7 transition-transform duration-300 ease-out-strong group-hover/mark:rotate-[-10deg]" />
-      <span className="text-[17px] font-bold leading-none tracking-[-0.05em] whitespace-nowrap">
-        Wash or <span className="serif-reply text-[19px]">Real?</span>
+      <LogoMark className="size-6 [&_path]:fill-current" />
+      <span className="text-[16px] font-semibold leading-none tracking-[-0.05em] whitespace-nowrap">
+        Wash or Real?
       </span>
     </Link>
   )
