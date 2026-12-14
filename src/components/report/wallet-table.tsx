@@ -32,7 +32,7 @@ export function WalletTable({ wallets }: { wallets: WalletRow[] }) {
                   href={`https://solscan.io/account/${w.address}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono text-ink transition-colors duration-200 hover:text-sky"
+                  className="inline-flex items-center gap-1.5 font-mono text-ink transition-colors duration-200 hover:underline"
                 >
                   {shortAddress(w.address, 5, 5)}
                   <ExternalLink className="size-3 text-ink-3" aria-hidden />
@@ -51,7 +51,7 @@ export function WalletTable({ wallets }: { wallets: WalletRow[] }) {
                       return (
                         <span
                           key={f}
-                          className="inline-flex h-6 items-center gap-1 rounded-pill border border-critical/30 bg-critical/12 px-2 text-[11px] font-semibold text-critical"
+                          className="inline-flex h-6 items-center gap-1 rounded-pill border border-critical/30 bg-critical/12 px-2 text-[11px] font-normal text-critical"
                         >
                           <Icon className="size-3" aria-hidden />
                           {label}
@@ -60,7 +60,7 @@ export function WalletTable({ wallets }: { wallets: WalletRow[] }) {
                     })}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-3">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-normal text-ink-3">
                     <CircleCheck className="size-3" aria-hidden />
                     No pattern
                   </span>

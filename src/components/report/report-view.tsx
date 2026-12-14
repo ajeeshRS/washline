@@ -44,7 +44,7 @@ function Section({
   className?: string
 }) {
   return (
-    <FocusIn inView className={cn("glass rounded-xl p-5 sm:p-8", className)}>
+    <FocusIn inView className={cn("border-t border-edge pt-7 pb-10", className)}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-3">
           <span className="type-micro inline-flex items-center gap-1.5 text-ink-3">
@@ -85,7 +85,7 @@ export function ReportView({ report }: { report: Report }) {
           <TokenAvatar symbol={pool.base.symbol} image={pool.base.image} className="size-12" />
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="type-title truncate">{pool.name}</h1>
-            <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-ink-3">
+            <p className="flex flex-wrap items-center gap-x-2 text-xs font-normal text-ink-3">
               <span>{pool.dex}</span>
               <span aria-hidden className="size-1 rounded-full bg-ink-4" />
               <span>{pool.base.name}</span>
@@ -98,7 +98,7 @@ export function ReportView({ report }: { report: Report }) {
           href={`https://www.geckoterminal.com/solana/pools/${pool.address}`}
           target="_blank"
           rel="noreferrer"
-          className="glass group inline-flex h-9 items-center gap-2 rounded-pill px-4 text-[13px] font-semibold text-ink-2 transition-[color,background-color] duration-200 hover:bg-glass-2 hover:text-ink"
+          className="glass group inline-flex h-9 items-center gap-2 rounded-pill px-4 text-[13px] font-normal text-ink-2 transition-[color,background-color] duration-200 hover:bg-glass-2 hover:text-ink"
         >
           GeckoTerminal
           <ExternalLink className="size-3.5" />
@@ -106,25 +106,20 @@ export function ReportView({ report }: { report: Report }) {
       </FocusIn>
 
       {/* Verdict hero */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <FocusIn delay={0.05} className="glass relative overflow-hidden rounded-xl p-6 sm:p-8">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 -left-24 size-80 rounded-full opacity-[0.16] blur-[50px]"
-            style={{ background: meta.color }}
-          />
-          <div className="relative grid items-center gap-8 sm:grid-cols-[240px_1fr]">
+      <div className="grid gap-5 lg:gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <FocusIn delay={0.05} className="border-t border-edge py-8">
+          <div className="relative grid items-center gap-8 sm:grid-cols-[minmax(160px,38%)_1fr]">
             <ScoreGauge score={score} verdict={verdict} />
             <div className="flex flex-col gap-5">
               <VerdictBadge verdict={verdict} size="lg" />
               <p className="type-display-m">
                 {insufficient ? (
                   <>
-                    Too early <span className="serif-reply text-fog">to call.</span>
+                    Too early <span className="text-fog">to call.</span>
                   </>
                 ) : (
                   <>
-                    {washIndex(score)}% <span className={cn("serif-reply", meta.text)}>wash.</span>
+                    {washIndex(score)}% <span className={meta.text}>wash.</span>
                   </>
                 )}
               </p>
@@ -140,8 +135,8 @@ export function ReportView({ report }: { report: Report }) {
           </div>
         </FocusIn>
 
-        <FocusIn delay={0.12} className="glass flex flex-col gap-6 rounded-xl p-6 sm:p-8">
-          <Stagger className="grid grid-cols-2 gap-2.5 sm:grid-cols-3" delay={0.2}>
+        <FocusIn delay={0.12} className="flex flex-col gap-6 border-t border-edge py-8">
+          <Stagger className="grid grid-cols-2 gap-y-7 sm:grid-cols-3" delay={0.2}>
             <StaggerItem>
               <StatTile Icon={Activity} label="24h volume" value={usd(pool.volume24h)} hint={`${usd(pool.volume1h)} last hour`} />
             </StaggerItem>
@@ -173,7 +168,7 @@ export function ReportView({ report }: { report: Report }) {
           </Stagger>
           <div className="mt-auto flex flex-col gap-3 border-t border-edge pt-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[15px] font-bold tracking-[-0.03em]">Volume from flagged wallets</h2>
+              <h2 className="text-[15px] font-medium tracking-[-0.03em]">Volume from flagged wallets</h2>
               <span className="type-micro text-ink-3">Last {report.sample.trades} trades</span>
             </div>
             <VolumeSplit washShare={report.washShare} volume24h={pool.volume24h} />
@@ -182,7 +177,7 @@ export function ReportView({ report }: { report: Report }) {
       </div>
 
       {/* Evidence */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <Section eyebrow="Six signals" title="What the score is made of" Icon={Fingerprint}>
           <SignalList signals={report.signals} />
         </Section>

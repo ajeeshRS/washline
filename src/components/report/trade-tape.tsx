@@ -138,7 +138,7 @@ export function TradeTape({ points }: { points: TapePoint[] }) {
             transform: "translate(-50%, -100%)",
           }}
         >
-          <div className="flex items-center gap-2 font-semibold">
+          <div className="flex items-center gap-2 font-normal">
             <span
               aria-hidden
               className="size-2 rounded-full"
@@ -159,7 +159,7 @@ export function TradeTape({ points }: { points: TapePoint[] }) {
 
 export function TapeLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-ink-2">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-normal text-ink-2">
       <span className="inline-flex items-center gap-2">
         <span aria-hidden className="size-2.5 rounded-full" style={{ boxShadow: "inset 0 0 0 1.5px var(--series-1)" }} />
         Organic trade

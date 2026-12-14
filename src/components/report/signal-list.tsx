@@ -60,7 +60,7 @@ export function SignalList({ signals }: { signals: Signal[] }) {
               <Icon className="size-4" />
             </span>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-[15px] font-bold tracking-[-0.03em]">{s.label}</h3>
+              <h3 className="text-[15px] font-medium tracking-[-0.03em]">{s.label}</h3>
               <span className="font-mono text-[13px] text-ink">{s.value}</span>
             </div>
             <div className="flex items-center gap-3">
@@ -78,13 +78,13 @@ export function SignalList({ signals }: { signals: Signal[] }) {
                 )}
               </div>
               {b && s.score !== null ? (
-                <span className={cn("flex w-[92px] shrink-0 items-center justify-end gap-1 text-xs font-semibold", b.text)}>
+                <span className={cn("flex w-[92px] shrink-0 items-center justify-end gap-1 text-xs font-normal", b.text)}>
                   <b.Icon className="size-3.5" strokeWidth={2.5} aria-hidden />
                   <span className="tabular">{Math.round(s.score)}</span>
                   <span className="sr-only">out of 100, {b.label}</span>
                 </span>
               ) : (
-                <span className="flex w-[92px] shrink-0 items-center justify-end gap-1 text-xs font-semibold text-fog">
+                <span className="flex w-[92px] shrink-0 items-center justify-end gap-1 text-xs font-normal text-fog">
                   <CircleDashed className="size-3.5" aria-hidden />
                   No data
                 </span>

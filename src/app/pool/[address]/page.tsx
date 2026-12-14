@@ -8,7 +8,6 @@ import { CheckForm } from "@/components/check-form"
 import { FocusIn } from "@/components/motion/focus-in"
 import { ReportSkeleton } from "@/components/report/report-skeleton"
 import { ReportView } from "@/components/report/report-view"
-import { SkyGlow } from "@/components/sky-glow"
 import { buttonVariants } from "@/components/ui/button"
 import { analyzePool } from "@/lib/analyze"
 import { GeckoError } from "@/lib/gecko"
@@ -34,8 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/pool/[address]">)
 export default function PoolPage({ params }: PageProps<"/pool/[address]">) {
   return (
     <div className="relative isolate">
-      <SkyGlow intensity="soft" />
-      <section className="mx-auto w-full max-w-content px-4 pt-28 sm:px-10 sm:pt-32">
+      <section className="wrap pt-28 sm:pt-32">
         <Suspense fallback={<ReportSkeleton />}>
           <PoolReport params={params} />
         </Suspense>
@@ -71,7 +69,7 @@ async function PoolReport({ params }: { params: PageProps<"/pool/[address]">["pa
     return (
       <ReportProblem
         Icon={SearchX}
-        title="No Solana pool here."
+        title="Pool not found"
         body="That address isn't a pool or token CoinGecko tracks on Solana. Paste another one."
       />
     )
@@ -83,7 +81,7 @@ async function PoolReport({ params }: { params: PageProps<"/pool/[address]">["pa
 function ReportProblem({ Icon, title, body }: { Icon: typeof SearchX; title: string; body: string }) {
   return (
     <FocusIn className="mx-auto flex max-w-2xl flex-col items-center gap-6 py-16 text-center">
-      <span className="glass grid size-14 place-items-center rounded-full text-ink-2">
+      <span className="grid size-10 place-items-center text-ink-2">
         <Icon className="size-6" />
       </span>
       <h1 className="type-display-m">{title}</h1>

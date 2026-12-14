@@ -28,7 +28,7 @@ export function VolumeSplit({ washShare, volume24h }: { washShare: number; volum
       </motion.div>
       <dl className="grid grid-cols-2 gap-3 text-xs">
         <div className="flex flex-col gap-0.5">
-          <dt className="inline-flex items-center gap-1.5 font-semibold text-ink-2">
+          <dt className="inline-flex items-center gap-1.5 font-normal text-ink-2">
             <span aria-hidden className="size-2 rounded-full bg-series-2" />
             Flagged
           </dt>
@@ -37,7 +37,7 @@ export function VolumeSplit({ washShare, volume24h }: { washShare: number; volum
           </dd>
         </div>
         <div className="flex flex-col items-end gap-0.5 text-right">
-          <dt className="inline-flex items-center gap-1.5 font-semibold text-ink-2">
+          <dt className="inline-flex items-center gap-1.5 font-normal text-ink-2">
             <span aria-hidden className="size-2 rounded-full bg-series-1" />
             Organic
           </dt>

@@ -8,7 +8,7 @@ import type { Verdict } from "@/lib/score"
 import { VERDICT_META } from "@/lib/verdict"
 
 const SIZE = 240
-const STROKE = 14
+const STROKE = 7
 const R = (SIZE - STROKE) / 2 - 6
 const C = SIZE / 2
 const SWEEP = 270 // degrees of arc
@@ -43,46 +43,26 @@ export function ScoreGauge({ score, verdict }: { score: number; verdict: Verdict
     return () => cancelAnimationFrame(id)
   }, [score])
 
-
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[240px]" role="img" aria-label={`Reality Score ${score} out of 100`}>
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full overflow-visible">
-        <defs>
-          <filter id="gauge-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="8" />
-          </filter>
-        </defs>
         <path d={TRACK} fill="none" className="stroke-ink/8" strokeWidth={STROKE} strokeLinecap="round" />
         {score > 0 ? (
-          <>
-            <motion.path
-              d={TRACK}
-              fill="none"
-              style={{ stroke: color }}
-              strokeWidth={STROKE}
-              strokeLinecap="round"
-              opacity={0.45}
-              filter="url(#gauge-glow)"
-              initial={{ pathLength: reduce ? score / 100 : 0 }}
-              animate={{ pathLength: score / 100 }}
-              transition={{ duration: 1.1, ease: EASE, delay: 0.25 }}
-            />
-            <motion.path
-              d={TRACK}
-              fill="none"
-              style={{ stroke: color }}
-              strokeWidth={STROKE}
-              strokeLinecap="round"
-              initial={{ pathLength: reduce ? score / 100 : 0 }}
-              animate={{ pathLength: score / 100 }}
-              transition={{ duration: 1.1, ease: EASE, delay: 0.25 }}
-            />
-          </>
+          <motion.path
+            d={TRACK}
+            fill="none"
+            style={{ stroke: color }}
+            strokeWidth={STROKE}
+            strokeLinecap="round"
+            initial={{ pathLength: reduce ? score / 100 : 0 }}
+            animate={{ pathLength: score / 100 }}
+            transition={{ duration: 1.1, ease: EASE, delay: 0.25 }}
+          />
         ) : null}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
         <span className="type-micro text-ink-3">Reality Score</span>
-        <span className="mt-2 flex items-baseline font-bold tracking-[-0.06em] [font-variation-settings:'opsz'_32]">
+        <span className="mt-2 flex items-baseline font-medium tracking-[-0.06em] [font-variation-settings:'opsz'_32]">
           <NumberFlow
             value={shown}
             className="tabular text-[76px] leading-none"
