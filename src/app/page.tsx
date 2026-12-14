@@ -20,7 +20,7 @@ export default function Home() {
             Is that volume<br />real?
           </h1>
           <p className="mt-6 max-w-sm text-[17px] leading-snug tracking-[-0.02em] text-ink-2">
-            Check a Solana pool for wash trading and see which wallets drive its volume.
+            How much trading remains when you exclude wallets with unusual patterns? Check any Solana pool.
           </p>
           <CheckForm className="mt-7 max-w-lg" />
         </section>
@@ -52,7 +52,7 @@ async function SamplePools() {
     <section aria-labelledby="trending" className="min-w-0">
       <div className="mb-5 flex items-center justify-between">
         <h2 id="trending" className="type-subtitle">Trending on Solana</h2>
-        <CoinGeckoLogo height={16} />
+        <a href="https://www.coingecko.com/en/api" className="inline-flex items-center gap-1 text-xs text-ink-2">Powered by <CoinGeckoLogo height={16} /></a>
       </div>
       <div className="flex justify-between border-b border-edge pb-2 text-xs text-ink-2">
         <span>Pool</span>
