@@ -69,6 +69,6 @@ pnpm build
 
 ## Design
 
-The UI uses **Nightglass**, a site-agnostic design language measured from supaste.com's production CSS: a black canvas, frosted glass panels, a sky-blue glow, Inter Display headings with an Instrument Serif italic second line, 30px radii and blur-in motion. Tokens are in [`design/tokens.json`](design/tokens.json) and the rationale is in [`design/DESIGN.md`](design/DESIGN.md).
+The UI uses warm neutrals, Inter headings, compact controls and original textured backgrounds for trending pool previews. See [the design guide](design/DESIGN.md) and [live theme tokens](src/app/globals.css).
 
 Built with Next.js 16 (Cache Components), Tailwind CSS 4, shadcn/ui (Base UI), Motion, NumberFlow and Lucide icons.

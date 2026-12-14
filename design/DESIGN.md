@@ -1,11 +1,22 @@
-# Nightglass — design language
+# Wash or Real?
 
-A site-agnostic system measured from a production marketing site's CSS
-(palette, type presets, radii, glass recipe, appear animations) and renamed into
-neutral roles, so it can carry any product. Tokens live in
-[`tokens.json`](./tokens.json) (DTCG format) and are implemented in
-[`src/app/globals.css`](../src/app/globals.css) as Tailwind v4 theme variables
-plus a handful of utilities (`glass`, `type-*`, `focus-ring`).
+The current theme lives in [globals.css](../src/app/globals.css). The layout takes inspiration from [Lightspark](https://www.lightspark.com/).
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | `#f8f8f7` | `#191919` |
+| Primary text | `#1a1a1a` | `#f8f8f7` |
+| Secondary text | `#70706d` | `#b2b2ae` |
+| Controls | `#efefed` | `#2d2d2b` |
+
+- Align navigation, page headings and data tables to the same 1100px column. Use 20px side margins on phones.
+- Set headings in regular Inter with 1.1 line height and −0.04em tracking. Keep addresses and compact numeric columns in Fragment Mono.
+- Use 4px button corners and thin rules between rows. Reserve textured backgrounds for trending pools.
+- Use text and icons alongside verdict colors. Keep decorative color independent of the score.
+
+## Archived Nightglass reference
+
+The following notes and [tokens.json](./tokens.json) document the earlier theme.
 
 ## What was measured
 
