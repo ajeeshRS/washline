@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Nightglass — see design/DESIGN.md and design/tokens.json */
 
 @custom-variant dark (&:is(:root:not(.light) *));
 @custom-variant light (&:is(.light *));
@@ -34,7 +33,6 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Nightglass roles */
   --color-canvas: var(--canvas);
   --color-raised: var(--raised);
   --color-overlay: var(--overlay);
@@ -49,12 +47,9 @@
   --color-edge: var(--edge);
   --color-edge-strong: var(--edge-strong);
   --color-edge-field: var(--edge-field);
-  --color-deep: #190096;
   --color-blue: #006fff;
   --color-azure: #0080ff;
-  --color-sky: #78d2ff;
-  --color-indigo: #5f61ed;
-  --color-lavender: #9191ff;
+  --color-sky: var(--ink);
   --color-good: var(--good);
   --color-warning: var(--warning);
   --color-critical: var(--critical);
@@ -63,356 +58,126 @@
 
   --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
   --font-display: var(--font-inter), "Inter", system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-mono: var(--font-fragment-mono), ui-monospace, monospace;
   --font-heading: var(--font-display);
 
-  --radius-xs: 4px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 30px;
-  --radius-2xl: 30px;
-  --radius-3xl: 30px;
-  --radius-4xl: 100px;
-  --radius-pill: 100px;
-
-  --tracking-display: -0.05em;
-  --tracking-body: -0.02em;
-  --tracking-lead: -0.01em;
-  --tracking-eyebrow: 0.08em;
-
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-pill: 4px;
+  --container-content: 1180px;
+  --tracking-display: -0.04em;
+  --tracking-body: -0.01em;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
-
-  --blur-glass: 10px;
-  --blur-glass-soft: 5px;
-  --blur-glow: 50px;
-
-  --container-content: 1200px;
-
-  --animate-orbit: orbit 24s linear infinite;
-  --animate-live: live-ring 2s var(--ease-out-strong) infinite;
-  --animate-shine: shine 1s var(--ease-out-strong) both;
-
-  @keyframes orbit {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes live-ring {
-    0% {
-      transform: scale(1);
-      opacity: 0.6;
-    }
-    100% {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
-  @keyframes shine {
-    0% {
-      transform: translateX(-100%) rotate(0deg);
-    }
-    100% {
-      transform: translateX(100%) rotate(0deg);
-    }
-  }
 }
 
-/*
- * Themes. Dark is the default; `html.light` switches to light. A
- * `.surface-paper` band always shows the opposite theme (a light band on the
- * dark site, a dark band on the light site), so the colour-block rhythm holds.
- */
-:root,
-.light .surface-paper {
+:root {
   color-scheme: dark;
-
-  --canvas: #000000;
-  --raised: #0d0d0d;
-  --overlay: #121212;
-  --ink: #ffffff;
-  --ink-2: rgb(255 255 255 / 0.6);
-  --ink-3: rgb(255 255 255 / 0.4);
-  --ink-4: rgb(255 255 255 / 0.2);
-  --glass-1: rgb(255 255 255 / 0.1);
-  --glass-2: rgb(255 255 255 / 0.15);
-  --glass-3: rgb(255 255 255 / 0.2);
-  --glass-highlight: rgb(255 255 255 / 0.12);
-  --glass-lowlight: rgb(255 255 255 / 0.04);
-  --glass-drop: 0 0 #0000;
-  --edge: rgb(255 255 255 / 0.1);
-  --edge-strong: rgb(255 255 255 / 0.6);
-  --edge-field: rgb(255 255 255 / 0.28);
-  --fog: #7b828e;
-
-  --good: #3fd69a;
-  --warning: #f5b13d;
-  --critical: #ff4f6e;
-  --series-1: #2f9bff;
-  --series-2: #ff4f6e;
-  --sky-glow: linear-gradient(180deg, #190096 0%, #0080ff 21%, #78d2ff 53%, rgb(255 255 255 / 0) 100%);
-
+  --canvas: #191919;
+  --raised: #222221;
+  --overlay: #2b2b29;
+  --ink: #f8f8f7;
+  --ink-2: #b2b2ae;
+  --ink-3: #aaa9a5;
+  --glass-1: #2d2d2b;
+  --glass-2: #393937;
+  --good: #72cbb1;
+  --warning: #f2bd6e;
+  --critical: #ff8794;
+  --series-1: #86b8d8;
+  --series-2: var(--critical);
+  --ink-4: var(--ink-3);
+  --fog: var(--ink-3);
+  --glass-3: var(--overlay);
+  --edge: color-mix(in srgb, var(--ink) 13%, transparent);
+  --edge-strong: color-mix(in srgb, var(--ink) 38%, transparent);
+  --edge-field: color-mix(in srgb, var(--ink) 24%, transparent);
   --background: var(--canvas);
-  --foreground: #ffffff;
+  --foreground: var(--ink);
   --card: var(--raised);
-  --card-foreground: #ffffff;
+  --card-foreground: var(--ink);
   --popover: var(--overlay);
-  --popover-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #000000;
-  --secondary: rgb(255 255 255 / 0.1);
-  --secondary-foreground: #ffffff;
-  --muted: rgb(255 255 255 / 0.06);
-  --muted-foreground: rgb(255 255 255 / 0.6);
-  --accent: rgb(255 255 255 / 0.1);
-  --accent-foreground: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --secondary: var(--glass-1);
+  --secondary-foreground: var(--ink);
+  --muted: var(--glass-1);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--glass-2);
+  --accent-foreground: var(--ink);
   --destructive: var(--critical);
-  --border: rgb(255 255 255 / 0.1);
-  --input: rgb(255 255 255 / 0.15);
-  --ring: #0080ff;
+  --border: var(--edge);
+  --input: var(--edge-field);
+  --ring: var(--ink);
   --chart-1: var(--series-1);
   --chart-2: var(--series-2);
-  --chart-3: #78d2ff;
-  --chart-4: #9191ff;
+  --chart-3: var(--good);
+  --chart-4: var(--warning);
   --chart-5: var(--fog);
-  --radius: 12px;
+  --radius: 4px;
 }
 
-:root.light,
-.surface-paper {
+:root.light {
   color-scheme: light;
-
-  --canvas: #f7f7f7;
-  --raised: #ffffff;
-  --overlay: #ffffff;
-  --ink: #000000;
-  --ink-2: rgb(0 0 0 / 0.62);
-  --ink-3: rgb(0 0 0 / 0.47);
-  --ink-4: rgb(0 0 0 / 0.2);
-  --glass-1: rgb(255 255 255 / 0.72);
-  --glass-2: rgb(255 255 255 / 0.82);
-  --glass-3: rgb(255 255 255 / 0.9);
-  --glass-highlight: rgb(255 255 255 / 0.9);
-  --glass-lowlight: rgb(0 0 0 / 0.03);
-  --glass-drop: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.14);
-  --edge: rgb(0 0 0 / 0.08);
-  --edge-strong: rgb(0 0 0 / 0.16);
-  --edge-field: rgb(0 0 0 / 0.14);
-  --fog: #6b7280;
-
-  --good: #08875c;
-  --warning: #b45309;
-  --critical: #d61f45;
-  --series-1: #0a6fd6;
-  --series-2: #d61f45;
-  --sky-glow: linear-gradient(180deg, #78d2ff 0%, #a9dfff 28%, #d6efff 55%, rgb(247 247 247 / 0) 100%);
-
-  --foreground: #000000;
-  --card-foreground: #000000;
-  --popover-foreground: #000000;
-  --primary: #000000;
-  --primary-foreground: #ffffff;
-  --secondary: rgb(0 0 0 / 0.05);
-  --secondary-foreground: #000000;
-  --muted: rgb(0 0 0 / 0.04);
-  --muted-foreground: rgb(0 0 0 / 0.62);
-  --accent: rgb(0 0 0 / 0.05);
-  --accent-foreground: #000000;
-  --border: rgb(0 0 0 / 0.08);
-  --input: rgb(0 0 0 / 0.12);
-  --ring: #006fff;
-}
-
-/* Colour-block band in the opposite theme */
-.surface-paper {
-  background-color: var(--canvas);
-  color: var(--ink);
+  --canvas: #f8f8f7;
+  --raised: #fff;
+  --overlay: #fff;
+  --ink: #1a1a1a;
+  --ink-2: #70706d;
+  --ink-3: #666663;
+  --glass-1: #efefed;
+  --glass-2: #e5e5e2;
+  --good: #116c55;
+  --warning: #8d550c;
+  --critical: #ac2941;
+  --series-1: #346f98;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    @apply bg-canvas font-sans;
-    text-rendering: optimizeLegibility;
+  * { @apply border-border; }
+  html, body {
+    @apply bg-canvas font-sans text-ink;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
-  body {
-    @apply bg-canvas text-ink;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.6;
-    letter-spacing: var(--tracking-body);
-  }
-  ::selection {
-    background: rgb(0 128 255 / 0.35);
-    color: var(--ink);
-  }
-  :focus-visible {
-    outline: 2px solid var(--color-azure);
-    outline-offset: 2px;
-  }
+  body { font-size: 14px; line-height: 1.4; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  button:enabled { cursor: pointer; }
 }
 
 @layer components {
-  /* Glass panel: translucent fill, blur, 1px light edge, inset light. No drop shadow. */
-  .glass {
-    background-color: var(--glass-1);
-    border: 1px solid var(--edge);
-    box-shadow:
-      inset 0 1px 0 var(--glass-highlight),
-      inset 0 -1px 0 var(--glass-lowlight),
-      var(--glass-drop);
-    -webkit-backdrop-filter: blur(var(--blur-glass));
-    backdrop-filter: blur(var(--blur-glass));
+  .wrap {
+    width: min(calc(100% - 40px), 1100px);
+    margin-inline: auto;
   }
-  /* Hero frame: one per page */
-  .glass-bevel {
-    background-color: var(--glass-3);
-    border: 1px solid var(--edge-strong);
-    box-shadow:
-      inset 0 2px 4px rgb(255 255 255 / 0.2),
-      inset 0 4px 8px rgb(255 255 255 / 0.25),
-      inset 0 -20px 20px rgb(255 255 255 / 0.25),
-      inset 0 -1px 0 rgb(255 255 255 / 0.4),
-      var(--glass-drop);
-    -webkit-backdrop-filter: blur(var(--blur-glass));
-    backdrop-filter: blur(var(--blur-glass));
+  @media (width >= 640px) {
+    .wrap { width: min(calc(100% - 80px), 1100px); }
   }
-  /* Field glass: the bevel, quieter, so text inside stays legible */
-  .glass-field {
-    background-color: var(--glass-2);
-    border: 1px solid var(--edge-field);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      inset 0 2px 6px rgb(255 255 255 / 0.08),
-      inset 0 -12px 18px rgb(255 255 255 / 0.06),
-      var(--glass-drop);
-    -webkit-backdrop-filter: blur(var(--blur-glass));
-    backdrop-filter: blur(var(--blur-glass));
-  }
-  .panel {
-    background-color: var(--raised);
+  .glass, .panel {
+    background: var(--raised);
     border: 1px solid var(--edge);
   }
-
-  /* Type roles: fluid between 480px and 1280px viewports */
-  .type-display-xl,
-  .type-display-l,
-  .type-display-m,
-  .type-title,
-  .type-subtitle {
-    font-family: var(--font-display);
-    font-weight: 700;
+  .type-display-xl, .type-display-l, .type-display-m, .type-title, .type-subtitle {
+    font-weight: 400;
+    line-height: 1.1;
     letter-spacing: var(--tracking-display);
-    line-height: 1;
-    font-variation-settings: "opsz" 32;
-    text-wrap: balance;
+    font-variation-settings: "opsz" 24;
   }
-  .type-display-xl {
-    font-size: clamp(48px, calc(48px + 32 * ((100vw - 480px) / 800)), 80px);
-  }
-  .type-display-l {
-    font-size: clamp(38px, calc(38px + 22 * ((100vw - 480px) / 800)), 60px);
-  }
-  .type-display-m {
-    font-size: clamp(32px, calc(32px + 18 * ((100vw - 480px) / 800)), 50px);
-  }
-  .type-title {
-    font-size: clamp(19px, calc(19px + 11 * ((100vw - 480px) / 800)), 30px);
-  }
-  .type-subtitle {
-    font-size: clamp(16px, calc(16px + 4 * ((100vw - 480px) / 800)), 20px);
-  }
-  .type-lead {
-    font-size: clamp(16px, calc(16px + 4 * ((100vw - 480px) / 800)), 20px);
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: var(--tracking-lead);
-    text-wrap: pretty;
-  }
-  .type-body {
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.6;
-    letter-spacing: var(--tracking-body);
-    text-wrap: pretty;
-  }
-  .type-caption {
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: var(--tracking-lead);
-  }
-  .type-micro {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-  }
-  /* Serif reply: the soft second line of a bold headline */
-  .serif-reply {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    font-variation-settings: normal;
-  }
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sky-glow {
-    background: var(--sky-glow);
-  }
-  .sky-line {
-    background: linear-gradient(90deg, #0080ff 0%, #78d2ff 100%);
-  }
+  .type-display-xl { font-size: clamp(32px, 3.1vw, 52px); }
+  .type-display-l { font-size: clamp(28px, 2.6vw, 40px); }
+  .type-display-m { font-size: clamp(24px, 2.15vw, 34px); }
+  .type-title { font-size: clamp(22px, 1.8vw, 28px); }
+  .type-subtitle { font-size: 18px; letter-spacing: -0.025em; }
+  .type-lead { font-size: clamp(17px, 1.35vw, 22px); line-height: 1.32; letter-spacing: -0.025em; }
+  .type-body { font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+  .type-caption, .type-micro { font-size: 12px; line-height: 1.35; }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
 
-/* Focus-in entrance on page load: CSS so it plays on first paint, before hydration. */
-@keyframes focus-in {
-  from {
-    opacity: 0;
-    filter: blur(10px);
-    transform: translateY(var(--focus-y, 20px));
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-.focus-in {
-  animation: focus-in 800ms var(--ease-out-strong) both;
-  animation-delay: var(--focus-delay, 0s);
-}
-/* Same entrance without the blur, for wrappers of backdrop-blurred glass */
-@keyframes drop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-}
-.drop-in {
-  animation: drop-in 800ms var(--ease-out-strong) both;
-}
-
-/* Reduced motion: keep fades, drop movement and loops */
-@media (prefers-reduced-motion: reduce) {
-  .focus-in,
-  .drop-in {
-    animation-name: fade-in;
-  }
-  .animate-orbit,
-  .animate-live,
-  .animate-shine {
-    animation: none !important;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes focus-in { from { opacity: 0; transform: translateY(var(--focus-y, 6px)); } }
+  .focus-in { animation: focus-in 300ms var(--ease-out-strong) backwards; animation-delay: var(--focus-delay, 0s); }
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Fragment_Mono, Instrument_Serif, Inter } from "next/font/google"
+import { Fragment_Mono, Inter } from "next/font/google"
 
 import { MotionProvider } from "@/components/motion/focus-in"
 import { SiteFooter } from "@/components/site/footer"
@@ -14,14 +14,6 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   axes: ["opsz"],
-  display: "swap",
-})
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["italic", "normal"],
   display: "swap",
 })
 
@@ -45,10 +37,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f7" },
-  ],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f8f7" }, { media: "(prefers-color-scheme: dark)", color: "#191919" }],
   colorScheme: "dark light",
 }
 
@@ -56,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${instrumentSerif.variable} ${fragmentMono.variable} h-full`}
+      className={`${inter.variable} ${fragmentMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

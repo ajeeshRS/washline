@@ -1,4 +1,4 @@
-import { Database, Newspaper, Radar } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
 
@@ -6,148 +6,89 @@ import { ArrowIcon } from "@/components/arrow-icon"
 import { BriefList, BriefListSkeleton } from "@/components/brief/brief-list"
 import { CheckForm } from "@/components/check-form"
 import { CoinGeckoLogo } from "@/components/coingecko-logo"
-import { Eyebrow } from "@/components/eyebrow"
 import { MethodSection } from "@/components/home/method-section"
-import { FocusIn, Stagger, StaggerItem } from "@/components/motion/focus-in"
-import { OrbitBadge } from "@/components/orbit-badge"
-import { SkyGlow } from "@/components/sky-glow"
-import { buttonVariants, Shine } from "@/components/ui/button"
+import { TokenAvatar } from "@/components/token-avatar"
 import { readBrief, readSamplePools } from "@/lib/analyze"
-import { usd } from "@/lib/format"
-import { cn } from "@/lib/utils"
+import { count, usd } from "@/lib/format"
 
 export default function Home() {
   return (
     <>
-      <section className="relative isolate">
-        <SkyGlow />
-        <Stagger
-          delay={0.15}
-          className="mx-auto flex w-full max-w-content flex-col items-center px-5 pt-36 pb-20 text-center sm:px-10 sm:pt-44"
-        >
-          <StaggerItem>
-            <Eyebrow live>
-              <Radar />
-              Live on Solana · data by
-              <CoinGeckoLogo height={14} className="-ml-0.5" />
-            </Eyebrow>
-          </StaggerItem>
-          <StaggerItem className="mt-7">
-            <h1 className="type-display-xl">
-              Is that volume
-              <br />
-              <span className="serif-reply">real?</span>
-            </h1>
-          </StaggerItem>
-          <StaggerItem className="mt-6 max-w-[560px]">
-            <p className="type-lead text-ink-2">
-              Paste any Solana pool or token. Get a Reality Score, the wallets behind the volume and a straight verdict: Real,
-              Suspicious or Likely Wash.
-            </p>
-          </StaggerItem>
-          <StaggerItem className="mt-10 w-full max-w-[680px]">
-            <div id="check" className="scroll-mt-32">
-              <CheckForm />
-            </div>
-          </StaggerItem>
-          <StaggerItem className="mt-2 w-full max-w-[680px]">
-            <Suspense fallback={<SampleChipsSkeleton />}>
-              <SampleChips />
-            </Suspense>
-          </StaggerItem>
-        </Stagger>
-      </section>
+      <div className="wrap grid items-center gap-16 pt-32 pb-16 lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:pt-40 lg:pb-28">
+        <section id="check" className="scroll-mt-32">
+          <h1 className="text-[clamp(3rem,5.4vw,5rem)] leading-[1.02] tracking-[-0.055em]">
+            Is that volume<br />real?
+          </h1>
+          <p className="mt-6 max-w-sm text-[17px] leading-snug tracking-[-0.02em] text-ink-2">
+            Check a Solana pool for wash trading and see which wallets drive its volume.
+          </p>
+          <CheckForm className="mt-7 max-w-lg" />
+        </section>
 
-      <section className="mx-auto w-full max-w-content px-4 pb-24 sm:px-10">
-        <FocusIn inView className="glass rounded-xl p-5 sm:p-8">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-5 sm:mb-6">
-            <div className="flex flex-col gap-4">
-              <Eyebrow live>
-                <Newspaper />
-                Daily brief
-              </Eyebrow>
-              <h2 className="type-display-m">
-                Today&apos;s most <span className="serif-reply">washed pools.</span>
-              </h2>
-            </div>
-            <Link href="/brief" className={cn(buttonVariants({ variant: "secondary" }), "group")}>
-              Full brief
-              <ArrowIcon />
-            </Link>
-          </div>
-          <Suspense fallback={<BriefListSkeleton />}>
-            <BriefPreview />
-          </Suspense>
-        </FocusIn>
-      </section>
+        <Suspense fallback={<div className="h-80 animate-pulse bg-glass-1" aria-label="Loading trending pools" aria-busy="true" />}>
+          <SamplePools />
+        </Suspense>
+      </div>
 
-      <MethodSection />
-
-      <section className="relative isolate overflow-hidden">
-        <div className="mx-auto flex w-full max-w-content flex-col items-center gap-8 px-5 pt-28 pb-8 text-center sm:px-10">
-          <FocusIn inView>
-            <OrbitBadge text="Wash or real · Solana · on-chain · " />
-          </FocusIn>
-          <FocusIn inView delay={0.08}>
-            <h2 className="type-display-l">
-              Fake volume fades.
-              <br />
-              <span className="serif-reply">Real demand stays.</span>
-            </h2>
-          </FocusIn>
-          <FocusIn inView delay={0.16} className="flex flex-wrap justify-center gap-2">
-            <Link href="#check" className={cn(buttonVariants({ size: "lg" }), "group")}>
-              <Shine />
-              Check a pool
-              <ArrowIcon />
-            </Link>
-            <Link href="/api/score/HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8" className={buttonVariants({ size: "lg", variant: "secondary" })}>
-              <Database />
-              JSON API
-            </Link>
-          </FocusIn>
+      <section className="wrap border-t border-edge pt-10 pb-20 sm:pb-32">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <h2 className="type-display-m">Daily brief</h2>
+          <Link href="/brief" className="group inline-flex items-center gap-2 text-[13px] hover:underline">
+            Full brief <ArrowIcon />
+          </Link>
         </div>
+        <Suspense fallback={<BriefListSkeleton />}>
+          <BriefPreview />
+        </Suspense>
       </section>
+      <MethodSection />
     </>
   )
 }
 
-async function SampleChips() {
+async function SamplePools() {
   const pools = await readSamplePools()
-  if (pools.length === 0) return <div className="h-9" />
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <span className="type-micro mr-1 text-ink-3">Try a live pool</span>
-      {pools.map((p) => (
-        <Link
-          key={p.address}
-          href={`/pool/${p.address}`}
-          className="glass group inline-flex h-9 items-center gap-2 rounded-pill pr-3 pl-3.5 text-[13px] font-semibold text-ink-2 transition-[color,background-color] duration-200 hover:bg-glass-2 hover:text-ink"
-        >
-          {p.base.symbol}
-          <span className="font-mono text-[11px] font-normal text-ink-3">{usd(p.volume24h)}</span>
-          <ArrowIcon className="size-3.5" />
-        </Link>
-      ))}
-    </div>
-  )
-}
-
-function SampleChipsSkeleton() {
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-2" aria-hidden>
-      <span className="type-micro mr-1 text-ink-3">Try a live pool</span>
-      {[88, 104, 96, 92].map((w) => (
-        <span key={w} className="h-9 animate-pulse rounded-pill bg-glass-1" style={{ width: w }} />
-      ))}
-    </div>
+    <section aria-labelledby="trending" className="min-w-0">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 id="trending" className="type-subtitle">Trending on Solana</h2>
+        <CoinGeckoLogo height={16} />
+      </div>
+      <div className="flex justify-between border-b border-edge pb-2 text-xs text-ink-2">
+        <span>Pool</span>
+        <span className="mr-8">24h volume</span>
+      </div>
+      {!pools.length && <p className="py-8 text-ink-2">Trending pools are temporarily unavailable.</p>}
+      {pools.map((p, index) => {
+        const { buys, sells } = p.tx24h
+        return (
+          <Link key={p.address} href={`/pool/${p.address}`} className="group flex items-center gap-3 border-b border-edge py-3 hover:bg-glass-1">
+            <span className="grid h-14 w-16 shrink-0 place-items-center bg-size-[100%_100%] sm:w-20" style={{ backgroundImage: `url(/field-${index % 4}.webp)` }}>
+              <TokenAvatar symbol={p.base.symbol} image={p.base.image} className="size-8 bg-raised ring-2 ring-white/80" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-medium">{p.name}</p>
+              <p className="mt-1 truncate text-xs text-ink-2">{count(buys)} buys · {count(sells)} sells</p>
+            </div>
+            <div className="w-18 text-right">
+              <p className="tabular text-base tracking-tight">{usd(p.volume24h)}</p>
+              <div className="mt-2 flex h-1 gap-0.5" aria-hidden>
+                <span className="bg-ink" style={{ flex: buys }} />
+                <span className="bg-ink/25" style={{ flex: sells }} />
+              </div>
+            </div>
+            <ArrowUpRight className="size-4 shrink-0 text-ink-3 group-hover:text-ink" />
+          </Link>
+        )
+      })}
+    </section>
   )
 }
 
 async function BriefPreview() {
   const brief = await readBrief()
-  if (!brief || brief.entries.length === 0) {
-    return <p className="type-body py-10 text-center text-ink-3">The brief is warming up. Check back in a minute.</p>
+  if (!brief?.entries.length) {
+    return <p className="type-body py-10 text-ink-3">The brief is unavailable. Try again in a minute.</p>
   }
-  return <BriefList entries={brief.entries.slice(0, 5)} inView />
+  return <BriefList entries={brief.entries.slice(0, 5)} />
 }

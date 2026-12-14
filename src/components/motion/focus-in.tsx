@@ -5,23 +5,12 @@ import { Children, cloneElement, isValidElement, type CSSProperties, type ReactE
 
 import { cn } from "@/lib/utils"
 
-/**
- * Focus-in: the Nightglass entrance. Opacity 0, blur 10px and a small offset
- * settle to rest with no overshoot.
- *
- * Two engines, one look:
- * - On page load (the default) it is a CSS keyframe (`.focus-in` in
- *   globals.css), so it plays on first paint without waiting for hydration
- *   and stays smooth while the page is still busy.
- * - With `inView`, Motion reveals it once when it scrolls into view.
- *
- * Reduced motion keeps the fade and drops blur and movement in both.
- */
-export const focusInSpring: Transition = { type: "spring", bounce: 0, duration: 0.8 }
+/** CSS handles first paint. Motion handles elements revealed on scroll. */
+export const focusInSpring: Transition = { type: "spring", bounce: 0, duration: 0.35 }
 
 const item: Variants = {
-  hidden: (y: number = 20) => ({ opacity: 0, filter: "blur(10px)", y }),
-  show: { opacity: 1, filter: "blur(0px)", y: 0, transition: focusInSpring },
+  hidden: (y: number = 6) => ({ opacity: 0, y }),
+  show: { opacity: 1, y: 0, transition: focusInSpring },
 }
 
 const viewport = { once: true, margin: "0px 0px -10% 0px" } as const
@@ -42,7 +31,7 @@ interface FocusInProps {
   inView?: boolean
 }
 
-export function FocusIn({ children, className, delay = 0, y = 20, inView = false }: FocusInProps) {
+export function FocusIn({ children, className, delay = 0, y = 6, inView = false }: FocusInProps) {
   if (!inView) {
     return (
       <div className={cn("focus-in", className)} style={cssVars(delay, y)}>
@@ -50,11 +39,11 @@ export function FocusIn({ children, className, delay = 0, y = 20, inView = false
       </div>
     )
   }
-  const target = { opacity: 1, filter: "blur(0px)", y: 0 }
+  const target = { opacity: 1, y: 0 }
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, filter: "blur(10px)", y }}
+      initial={{ opacity: 0, y }}
       whileInView={target}
       viewport={viewport}
       transition={{ ...focusInSpring, delay }}
@@ -107,7 +96,7 @@ interface StaggerItemProps {
   cssDelay?: number
 }
 
-export function StaggerItem({ children, className, y = 20, cssDelay }: StaggerItemProps) {
+export function StaggerItem({ children, className, y = 6, cssDelay }: StaggerItemProps) {
   if (cssDelay !== undefined) {
     return (
       <div className={cn("focus-in", className)} style={cssVars(cssDelay, y)}>

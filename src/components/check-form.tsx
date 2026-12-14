@@ -1,12 +1,11 @@
 "use client"
 
-import { CircleAlert, Loader2, Search } from "lucide-react"
+import { CircleAlert, Loader2 } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useRouter } from "next/navigation"
 import { useId, useRef, useState, useTransition } from "react"
 
-import { ArrowIcon } from "@/components/arrow-icon"
-import { Button, Shine } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { extractAddress } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -47,7 +46,7 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
 
   return (
     <form
-      className={cn("flex w-full flex-col gap-3", className)}
+      className={cn("flex w-full flex-col", className)}
       onSubmit={(e) => {
         e.preventDefault()
         if (!busy) void check(value)
@@ -56,13 +55,7 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
       <label htmlFor={inputId} className="sr-only">
         Pool address, token mint or DEX link
       </label>
-      <div
-        className={cn(
-          "glass-field flex items-center gap-2 rounded-xl p-[7px] pl-5 transition-[border-color] duration-200",
-          error && "border-critical/60",
-        )}
-      >
-        <Search className="size-[18px] shrink-0 text-ink-2" aria-hidden />
+      <div className="flex gap-1.5">
         <input
           ref={inputRef}
           id={inputId}
@@ -81,22 +74,19 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
               void check(pasted)
             }
           }}
-          placeholder="Paste a pool address, token mint or DEX link"
+          placeholder="Pool, token mint or DEX link"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className="h-11 min-w-0 flex-1 bg-transparent font-mono text-[13px] tracking-normal text-ink outline-none placeholder:font-sans placeholder:text-[15px] placeholder:font-medium placeholder:tracking-[-0.02em] placeholder:text-ink-2 sm:text-sm"
+          className="h-11 min-w-0 flex-1 rounded-sm border border-edge-field bg-raised px-3 text-base tracking-[-0.01em] placeholder:text-ink-3 aria-invalid:border-critical sm:text-sm"
         />
-        <Button type="submit" size="lg" disabled={busy} className="group shrink-0 px-5 sm:px-6">
-          <Shine />
-          {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-          <span>{busy ? "Checking" : "Check"}</span>
-          {busy ? null : <ArrowIcon />}
+        <Button type="submit" aria-label={busy ? "Checking" : "Check pool"} disabled={busy} className="h-11 min-w-20 px-3 sm:px-5">
+          {busy ? <Loader2 className="size-4 animate-spin" /> : "Check"}
         </Button>
       </div>
-      <div className="min-h-6 px-5" aria-live="polite">
+      <div aria-live="polite">
         <AnimatePresence initial={false}>
           {error ? (
             <motion.p
@@ -106,7 +96,7 @@ export function CheckForm({ className, autoFocus = false }: { className?: string
               animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className="flex items-start gap-2 text-[13px] font-semibold text-critical"
+              className="my-3 flex items-start gap-2 text-left text-[13px] text-critical"
             >
               <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               {error}

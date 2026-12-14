@@ -50,52 +50,46 @@ const SIGNALS: Array<{ Icon: LucideIcon; title: string; body: string; real: stri
 ]
 
 const BANDS = [
-  { verdict: "wash" as const, label: "Likely Wash", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "bg-critical text-canvas" },
+  { verdict: "wash" as const, label: "Likely Wash", range: `0–${VERDICT_THRESHOLDS.suspicious - 1}`, className: "text-critical border-critical" },
   {
     verdict: "suspicious" as const,
     label: "Suspicious",
     range: `${VERDICT_THRESHOLDS.suspicious}–${VERDICT_THRESHOLDS.real - 1}`,
-    className: "bg-warning text-canvas",
+    className: "text-warning border-warning",
   },
-  { verdict: "real" as const, label: "Real", range: `${VERDICT_THRESHOLDS.real}–100`, className: "bg-good text-canvas" },
+  { verdict: "real" as const, label: "Real", range: `${VERDICT_THRESHOLDS.real}–100`, className: "text-good border-good" },
 ]
 
 export function MethodSection() {
   return (
-    <section id="method" className="surface-paper scroll-mt-20">
-      <div className="mx-auto flex w-full max-w-content flex-col gap-14 px-5 py-24 sm:px-10 sm:py-[100px]">
-        <FocusIn inView className="flex max-w-3xl flex-col gap-5">
-          <span className="type-micro text-ink-3">Method</span>
-          <h2 className="type-display-l">
-            Six signals.
-            <br />
-            <span className="serif-reply">One score.</span>
-          </h2>
+    <section id="method" className="wrap scroll-mt-24 border-t border-edge">
+      <div className="flex flex-col gap-16 pt-12">
+        <FocusIn inView className="grid gap-6 md:grid-cols-2">
+          <h2 className="type-display-m">How the Reality Score works</h2>
           <p className="type-lead text-ink-2">
-            Every check reads the pool&apos;s 24h stats, its last 300 trades and the token&apos;s holders from CoinGecko&apos;s on-chain
-            API. Each signal scores 0–100. The Reality Score blends them and leans on the two weakest, because wash trading only
-            needs one tell.
+            We compare 24 hours of pool activity with the last 300 trades and holder data from CoinGecko.
+            Each signal scores 0–100. The two weakest signals carry extra weight.
           </p>
         </FocusIn>
 
-        <Stagger inView className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger inView className="grid gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {SIGNALS.map(({ Icon, title, body, real, wash }) => (
-            <StaggerItem key={title} className="flex flex-col gap-5 rounded-xl border border-edge bg-raised p-6">
-              <span className="grid size-10 place-items-center rounded-full bg-ink text-canvas">
-                <Icon className="size-[18px]" />
+            <StaggerItem key={title} className="flex flex-col gap-4 border-l border-edge px-5 sm:pr-8">
+              <span className="text-ink">
+                <Icon className="size-5" strokeWidth={1.25} />
               </span>
               <div className="flex flex-col gap-2">
                 <h3 className="type-subtitle">{title}</h3>
                 <p className="type-body text-ink-2">{body}</p>
               </div>
-              <dl className="mt-auto grid grid-cols-2 gap-2 text-xs">
-                <div className="flex flex-col gap-1 rounded-md bg-canvas p-3">
+              <dl className="mt-auto space-y-2 pt-3 text-xs">
+                <div className="flex justify-between gap-4">
                   <dt className="type-micro text-ink-3">Real</dt>
-                  <dd className="font-semibold">{real}</dd>
+                  <dd className="text-right">{real}</dd>
                 </div>
-                <div className="flex flex-col gap-1 rounded-md bg-canvas p-3">
+                <div className="flex justify-between gap-4">
                   <dt className="type-micro text-ink-3">Wash</dt>
-                  <dd className="font-semibold">{wash}</dd>
+                  <dd className="text-right">{wash}</dd>
                 </div>
               </dl>
             </StaggerItem>
@@ -104,16 +98,16 @@ export function MethodSection() {
 
         <FocusIn inView className="flex flex-col gap-4">
           <span className="type-micro text-ink-3">Verdict bands</span>
-          <div className="grid grid-cols-[39fr_25fr_36fr] gap-[2px] overflow-hidden rounded-xl">
+          <div className="grid gap-2 sm:grid-cols-[39fr_25fr_36fr]">
             {BANDS.map(({ verdict, label, range, className }) => {
               const Icon = VERDICT_ICON[verdict]
               return (
-                <div key={verdict} className={`flex min-w-0 flex-col gap-1 p-4 sm:p-5 ${className}`}>
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-bold sm:text-[15px]">
+                <div key={verdict} className={`flex min-w-0 items-center justify-between gap-1 border-t-2 py-3 sm:pr-3 ${className}`}>
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium sm:text-[15px]">
                     <Icon className="size-4 shrink-0" strokeWidth={2.25} />
                     <span className="truncate">{label}</span>
                   </span>
-                  <span className="font-mono text-xs opacity-70">{range}</span>
+                  <span className="font-mono text-xs">{range}</span>
                 </div>
               )
             })}
